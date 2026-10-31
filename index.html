@@ -233,6 +233,17 @@
   /* ===== Vault (premium supporters) ===== */
   .tab-vault{color:#C9A15A !important;}
   .tab-vault.active{color:#E3B871 !important;border-bottom-color:#C9A15A !important;}
+  /* four tabs on a phone: tighten so Men / Women / Vault / Guidebook fit on one line */
+  .tab{white-space:nowrap;}
+  @media (max-width:560px){
+    .tabbar{padding:8px 10px 0;}
+    .tabs{gap:0;}
+    .tab{padding:12px 9px;font-size:15px;}
+    .tabbar .count{font-size:9px;white-space:nowrap;}
+  }
+  @media (max-width:380px){
+    .tab{padding:12px 6px;font-size:14px;}
+  }
   .tag-early{background:rgba(245,243,237,.94);color:#0C0C0B;}
   .tag-exclusive{background:linear-gradient(180deg,#E3B871,#C9A15A);color:#0C0C0B;border-color:rgba(201,161,90,.5);}
   /* locked vault teaser cards shown in the public grid */
@@ -244,6 +255,10 @@
   .vault-lock-overlay .vlo-label{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.02em;color:#F5F3ED;}
   .vault-lock-overlay .vlo-sub{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(227,184,113,.9);margin-top:2px;}
   .fit-card-locked:hover .vlo-star{text-shadow:0 0 26px rgba(201,161,90,.85);}
+  .fit-cover-blurred.slot-flip{transform:scale(1.1) scaleX(-1);}
+  .fit-card-locked:hover .fit-cover-blurred.slot-flip{transform:scale(1.13) scaleX(-1);}
+  .slot-blank{background:radial-gradient(circle at 50% 40%, #3A3127 0%, #1A1815 60%, #121110 100%);}
+  .vault-lock-overlay.vlo-upcoming .vlo-sub{color:rgba(245,243,237,.75);}
   .vault-modal-box{position:relative;text-align:center;border-color:rgba(201,161,90,.35);box-shadow:0 24px 60px rgba(0,0,0,.5), 0 0 40px rgba(201,161,90,.12);}
   .vault-lock-icon{font-size:30px;color:#C9A15A;margin-bottom:8px;}
   .vault-modal-box .modal-title{color:#E3B871;margin-bottom:10px;}
@@ -746,6 +761,7 @@
       <button class="tab active" data-cat="men">Men</button>
       <button class="tab" data-cat="women">Women</button>
       <button class="tab tab-vault" data-cat="vault">✦ Vault</button>
+      <button class="tab tab-guide" data-cat="guide">Guidebook</button>
     </div>
     <span class="count" id="fitCount"></span>
   </div>
@@ -820,6 +836,7 @@
 <button class="fab" id="vaultFab" style="display:none;right:22px;bottom:192px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Vault Setup</button>
 <button class="fab" id="requestsFab" style="display:none;right:22px;bottom:236px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Requests</button>
 <button class="fab" id="supFab" style="display:none;right:22px;bottom:280px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Supporters</button>
+<button class="fab" id="guideFab" style="display:none;right:22px;bottom:324px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Guidebook</button>
 <div class="corner-mark">MAXEDMETHOD</div>
 
 <!-- Detail overlay -->
@@ -1080,6 +1097,13 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   let vaultCode = '';      // shared supporter code (owner-set, stored in settings)
   let supporterUrl = '';   // Gumroad "become a supporter" link (owner-set)
   let topSupporters = [];  // [{name, amount}] owner-managed Hall of Supporters
+  // Locked vault slots in the Men's/Women's grids: one per real vault fit in that tab, PLUS this
+  // many "Next drop" slots (owner-set in Vault Setup). The extras are labelled as upcoming —
+  // never presented as fits that are already inside.
+  let vaultExtraSlots = 3;
+  // Guidebook (owner-set in the "Guidebook" admin button; these are the fallbacks)
+  let guideUrl   = 'https://tykimm.gumroad.com/l/cpcjio';
+  let guidePrice = '$5.99';
   let editingId = null; // id of fit currently being edited, null = new
   let itemDraft = [];
   let activeCat = 'men'; // which tab is showing
@@ -1128,7 +1152,41 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     if(activeStyle === 'all') return true;
     return (fit.style || '') === activeStyle;
   }
-  function getFiltered(){
+  // Anonymous locked slots for a public tab. Real vault fits that aren't individually teased
+  // get a generic "Vault" slot; then `vaultExtraSlots` more are added, marked "Next drop".
+  function vaultSlotsFor(all, shownTeasers){
+    const vaultInCat = all.filter(x=> x.f.vault);
+    const covers = vaultInCat.map(x=> x.f.cover).filter(Boolean);
+    const existing = Math.max(0, vaultInCat.length - shownTeasers);
+    const extra = Math.max(0, Math.min(24, vaultExtraSlots|0));
+    const out = [];
+    for(let k=0; k<existing+extra; k++){
+      out.push({ gi:-1, f:{
+        id: 'vslot-'+activeCat+'-'+k, vault:true, placeholder:true,
+        upcoming: k >= existing,
+        cover: covers.length ? covers[(k*3+1) % covers.length] : '',
+        flip: k % 2 === 0, items:[]
+      }});
+    }
+    return out;
+  }
+  // Mix real teasers and anonymous slots so the two kinds alternate instead of clumping.
+  function interleave(a, b){
+    if(!a.length) return b.slice();
+    if(!b.length) return a.slice();
+    const L = a.length + b.length, out = new Array(L);
+    for(let j=0;j<a.length;j++){
+      let pos = Math.min(L-1, Math.floor((j+0.5)*L/a.length));
+      while(out[pos] !== undefined) pos = (pos+1) % L;
+      out[pos] = a[j];
+    }
+    let bi = 0;
+    for(let i=0;i<L;i++) if(out[i] === undefined) out[i] = b[bi++];
+    return out;
+  }
+  // withSlots: add the anonymous locked vault slots (only render() asks for these — reordering
+  // and drag-drop call getFiltered() plain, so their indices never see a placeholder).
+  function getFiltered(withSlots){
     if(activeCat === 'vault'){
       // Vault tab: only vault-flagged fits, still respects the style sub-tabs
       return fits.map((f,gi)=>({f,gi}))
@@ -1143,6 +1201,16 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     // Locked vault teasers: shown to visitors who haven't unlocked, AND always to the owner
     // (so they're visible/editable in Owner mode). Supporters see them only in the vault.
     const teasers = all.filter(x=> x.f.vault && x.f.teasePublic && (isAdmin || !vaultUnlocked));
+    const slots = (withSlots && activeStyle === 'all' && (isAdmin || !vaultUnlocked))
+      ? vaultSlotsFor(all, teasers.length) : [];
+    if(isAdmin){
+      // Owner view: real fits + teasers keep the exact same order/indices as getFiltered(),
+      // and the anonymous slots trail at the end as a preview of what visitors see.
+      return spreadLocked(reals, teasers).concat(slots);
+    }
+    return spreadLocked(reals, interleave(teasers, slots));
+  }
+  function spreadLocked(reals, teasers){
     if(teasers.length === 0) return reals;
     // Spread the teasers EVENLY through the real fits (never clustered, never leading at 0).
     const R = reals.length, T = teasers.length, total = R + T;
@@ -1348,13 +1416,27 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.getAttribute('data-cat')===activeCat));
     syncStyleTabLabels(); // "Softboy" in men's, "Soft Girl" in women's
 
-    let filtered = getFiltered();
+    // ---- Guidebook tab: swap the fit grid out for the guide, hide the fit-only controls ----
+    const isGuide = (activeCat === 'guide');
+    const priceBar = document.getElementById('priceBar');
+    const countEl0 = document.getElementById('fitCount');
+    if(priceBar) priceBar.style.display = isGuide ? 'none' : '';
+    if(countEl0) countEl0.style.display = isGuide ? 'none' : '';
+    if(isGuide){
+      gridArea.innerHTML = guideSectionHTML();
+      wireGuideButtons();
+      return;
+    }
+
+    let filtered = getFiltered(true);
     // saved-only view
     if(showSaved){
       filtered = filtered.filter(e => wishlist[e.f.id]);
     }
+    // the look counter only counts real fits — the anonymous vault slots aren't looks
+    const realFiltered = filtered.filter(e => !e.f.placeholder);
     const countEl = document.getElementById('fitCount');
-    if(countEl) animateCount(countEl, filtered.length);
+    if(countEl) animateCount(countEl, realFiltered.length);
 
     if(filtered.length === 0){
       const label = activeCat === 'women' ? "Women's" : activeCat === 'vault' ? "Vault" : "Men's";
@@ -1403,7 +1485,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     // LOWEST PRICE: the cheapest base fit in this section (real, and useful to a teen budget)
     let lowestPriceId = null;
     let cheapest = Infinity;
-    filtered.forEach(({f})=>{
+    realFiltered.forEach(({f})=>{
       const p = basePrice(f.items);
       if(p !== null && p < cheapest){ cheapest = p; lowestPriceId = f.id; }
     });
@@ -1424,7 +1506,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         clicksByTitle[t] = (clicksByTitle[t] || 0) + (fs[id].clicks || 0);
       });
       let topClicks = 0;
-      filtered.forEach(({f})=>{
+      realFiltered.forEach(({f})=>{
         const t = (f.title || '').trim().toLowerCase();
         const c = clicksByTitle[t] || 0;
         if(c > topClicks){ topClicks = c; mostShoppedTitle = t; }
@@ -1434,9 +1516,9 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
 
     // CREATOR'S PICK: rotates weekly. Honest claim — it's simply the one being featured.
     let creatorsPickId = null;
-    if(filtered.length){
+    if(realFiltered.length){
       const weekPeriod = Math.floor(Date.now() / (1000*60*60*24*7));
-      creatorsPickId = filtered[(weekPeriod * 3 + 1) % filtered.length].f.id;
+      creatorsPickId = realFiltered[(weekPeriod * 3 + 1) % realFiltered.length].f.id;
     }
 
     let fitNum = 0; // FIT label counter — only real fits get a number, teasers don't consume one
@@ -1469,6 +1551,24 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         if(isNew)                     badges.push('<span class="tag tag-new">New</span>');
       }
       const badgeStack = badges.length ? `<div class="badge-stack">${badges.join('')}</div>` : '';
+      // Anonymous locked vault slot (one per un-teased vault fit, plus the "Next drop" extras).
+      if(fit.placeholder){
+        const sub = fit.upcoming ? 'Next drop' : (isAdmin ? 'Vault fit (not teased)' : 'Tap to unlock');
+        card.innerHTML = `
+          ${fit.cover
+            ? `<img class="fit-cover fit-cover-blurred${fit.flip?' slot-flip':''}" src="${escapeAttr(fit.cover)}" alt="Vault slot — supporters only" onerror="this.style.background='#201F1D'">`
+            : `<div class="fit-cover slot-blank"></div>`}
+          <div class="vault-lock-overlay${fit.upcoming?' vlo-upcoming':''}">
+            <div class="vlo-star">✦</div>
+            <div class="vlo-label">Vault</div>
+            <div class="vlo-sub">${sub}</div>
+          </div>
+          <div class="fit-card-footer"><span class="fit-tag">✦ VAULT${fit.upcoming ? ' · SOON' : ''}${isAdmin ? ' · AUTO SLOT' : ''}</span></div>
+        `;
+        if(!isAdmin) card.addEventListener('click', ()=> openVaultGate());
+        grid.appendChild(card);
+        return;
+      }
       // Locked vault teaser shown in a public tab.
       if(isTeaser){
         card.innerHTML = `
@@ -1742,6 +1842,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       document.getElementById('vaultFab').style.display = 'none';
       document.getElementById('requestsFab').style.display = 'none';
       document.getElementById('supFab').style.display = 'none';
+      document.getElementById('guideFab').style.display = 'none';
       render();
     } else {
       document.getElementById('passInput').value = '';
@@ -1767,6 +1868,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       document.getElementById('vaultFab').style.display = 'block';
       document.getElementById('requestsFab').style.display = 'block';
       document.getElementById('supFab').style.display = 'block';
+      document.getElementById('guideFab').style.display = 'block';
       if(typeof updateReqBadge === 'function') updateReqBadge();
       passModal.classList.remove('open');
       render();
@@ -2099,6 +2201,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     const vaultGateViews = data.vaultGateViews || 0;
     const vaultUnlocks = data.vaultUnlocks || 0;
     const vaultViews = data.vaultViews || 0;
+    const guideTabViews = data.guideTabViews || 0;
+    const guideClicks = data.guideClicks || 0;
     // total opens across all fits
     const totalOpens = Object.keys(fitStats).reduce((s,id)=> s + (fitStats[id].opens||0), 0);
     // rates (guard divide-by-zero)
@@ -2203,6 +2307,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
             <tr><td>Men's tab views</td><td class="num">${tabMenViews}</td></tr>
             <tr><td>Women's tab views</td><td class="num">${tabWomenViews}</td></tr>
             <tr><td>"Shop the whole fit" clicks</td><td class="num">${shopAllClicks}</td></tr>
+            <tr><td>Guidebook tab views</td><td class="num">${guideTabViews}</td></tr>
+            <tr><td>"Get the guide" clicks</td><td class="num">${guideClicks}</td></tr>
           </tbody>
         </table>
       </div>
@@ -2349,7 +2455,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       if(line.startsWith('#')){
         const title = line.slice(1).trim();
         if(!title){ errors.push(`Line ${i+1}: fit title after # is empty.`); return; }
-        current = { id: uid(), cat: activeCat, created: Date.now() + parsed.length, title, cover:'', photo:'', items:[] };
+        current = { id: uid(), cat: (activeCat === 'guide' ? 'men' : activeCat), created: Date.now() + parsed.length, title, cover:'', photo:'', items:[] };
         parsed.push(current);
       } else {
         if(!current){ errors.push(`Line ${i+1}: item "${line}" has no fit above it (start a fit with # first).`); return; }
@@ -2438,6 +2544,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       activeCat = cat;
       if(!isAdmin){
         if(cat === 'vault') trackEvent('vaultViews');
+        else if(cat === 'guide') trackEvent('guideTabViews');
         else trackTabView(cat);
       }
       render();
@@ -2454,7 +2561,78 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     });
   });
 
-  // ---------- (guidebook removed) ----------
+  // ---------- guidebook tab ----------
+  const GUIDE_COVER = 'https://i.postimg.cc/X7ZFgwNc/d4e03ead-fcc1-4a69-8dd0-3febb6953754.png';
+
+  // Sell the SKILL, not the inventory. Listing "20 outfits" makes it read like a lookbook —
+  // the actual product is that you stop needing one.
+  function guideSectionHTML(){
+    const bullets = [
+      '<b>How to decide, in what order</b> — so getting dressed stops being a guessing game',
+      '<b>Why some colours work and others fight</b> — you\'ll spot it in seconds, not minutes',
+      '<b>What actually makes a fit look expensive</b> — it\'s never the price tag',
+      '<b>How to read your own closet</b> — and build from what\'s already in it',
+      '<b>What to buy next, and what to skip</b> — stop wasting money on pieces you won\'t wear'
+    ];
+    const chips = [
+      ['20','Worked examples'], ['05','Decisions'], ['06','Colour lanes'], ['07','Day rotation']
+    ];
+    const label = guidePrice ? `Get the guide — ${escapeHtml(guidePrice)}` : 'Get the guide';
+    return `
+      <div class="gs-inner gs-tab">
+        <div class="gs-copy">
+          <div class="gs-kick">The guidebook</div>
+          <h2 class="gs-title">Stop copying<br>fits. Start<br>building them.</h2>
+          <p class="gs-lead">Anyone can copy an outfit off their feed. This teaches you the thinking underneath it — so you can build your own, from your own closet, without needing anyone's inspo again.</p>
+          <div class="gs-cta">
+            <a class="gs-btn" data-guide-btn href="${escapeAttr(guideUrl || '#')}" target="_blank" rel="noopener">${label}</a>
+            <span class="gs-meta">Instant PDF download</span>
+          </div>
+          <div class="gs-chip-row">
+            ${chips.map(([n,t])=>`<span class="gs-chip"><b>${n}</b>${t}</span>`).join('')}
+          </div>
+          <h3 class="gs-sub">What you'll actually learn</h3>
+          <ul class="gs-list">${bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+          <p class="gs-body">You already own decent clothes. The problem was never the clothes — it's that nobody ever taught you how the pieces are supposed to talk to each other. Once you can see the five decisions happening in every fit that stops your scroll, you can run them yourself. That's the whole point: <b>you stop needing me.</b></p>
+        </div>
+        <div class="gs-visual">
+          <div class="gs-cover-wrap">
+            <div class="gs-aura"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <img class="gs-cover-img" src="${GUIDE_COVER}" alt="The Formula — MaxedMethod guidebook">
+          </div>
+          <div class="gs-stats">
+            <div><b>05</b><span>Decisions</span></div>
+            <div><b>20</b><span>Examples</span></div>
+            <div><b>PDF</b><span>Instant</span></div>
+          </div>
+        </div>
+      </div>`;
+  }
+  function wireGuideButtons(){
+    document.querySelectorAll('[data-guide-btn]').forEach(btn=>{
+      if(btn.dataset.wired) return;
+      btn.dataset.wired = '1';
+      btn.addEventListener('click', ()=>{ if(!isAdmin) trackEvent('guideClicks'); });
+    });
+  }
+  // owner: set the guidebook link + price shown on the button
+  (function initGuideSetup(){
+    const gf = document.getElementById('guideFab');
+    if(!gf) return;
+    gf.addEventListener('click', async ()=>{
+      const url = prompt('Guidebook link (where the "Get the guide" button goes):', guideUrl || '');
+      if(url === null) return;
+      const price = prompt('Price shown on the button (e.g. $5.99 — leave blank to hide):', guidePrice || '');
+      if(price === null) return;
+      const u = url.trim();
+      if(u && !/^https?:\/\//i.test(u)){ alert('That link needs to start with https://'); return; }
+      guideUrl = u;
+      guidePrice = price.trim();
+      if(activeCat === 'guide') render();
+      try{ await setDoc(SETTINGS_DOC, { guideUrl, guidePrice }, { merge:true }); gf.textContent = 'Guidebook ✓'; }
+      catch(e){ alert('Could not save the guidebook link — try again.'); }
+    });
+  })();
   // ---------- hero squad → jump to that gender's fits ----------
   function goToCategory(cat){
     if(cat && cat !== activeCat){
@@ -3158,8 +3336,14 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       vaultCode = (d.vaultCode || '').trim();
       supporterUrl = d.supporterUrl || '';
       topSupporters = Array.isArray(d.topSupporters) ? d.topSupporters : [];
+      if(typeof d.guideUrl === 'string' && d.guideUrl.trim()) guideUrl = d.guideUrl.trim();
+      if(typeof d.guidePrice === 'string') guidePrice = d.guidePrice.trim();
+      const prevExtra = vaultExtraSlots;
+      if(typeof d.vaultExtraSlots === 'number' && d.vaultExtraSlots >= 0) vaultExtraSlots = Math.floor(d.vaultExtraSlots);
       applyVaultSupportLink();
       renderSupporters();
+      // settings can land after the catalog — refresh what's on screen if it depends on them
+      if(fits.length && (activeCat === 'guide' || vaultExtraSlots !== prevExtra)) render();
     }catch(e){ pricesHidden = false; }
     applyPriceVisibility();
   })();
@@ -3285,10 +3469,15 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       if(url === null) return;
       const code = prompt('Shared supporter unlock code (give this to buyers via Gumroad):', vaultCode || '');
       if(code === null) return;
+      const extraIn = prompt('Locked vault slots in Men\'s/Women\'s: each tab always gets one per vault fit. How many EXTRA "Next drop" slots on top of that? (0–24)', String(vaultExtraSlots));
+      if(extraIn === null) return;
+      const extraN = parseInt(extraIn, 10);
       supporterUrl = url.trim();
       vaultCode = code.trim();
+      if(!isNaN(extraN)) vaultExtraSlots = Math.max(0, Math.min(24, extraN));
       applyVaultSupportLink();
-      try{ await setDoc(SETTINGS_DOC, { supporterUrl, vaultCode }, { merge:true }); vf.textContent = 'Vault Setup ✓'; }
+      render();
+      try{ await setDoc(SETTINGS_DOC, { supporterUrl, vaultCode, vaultExtraSlots }, { merge:true }); vf.textContent = 'Vault Setup ✓'; }
       catch(e){ alert('Could not save vault settings — try again.'); }
     });
   })();
