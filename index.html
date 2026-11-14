@@ -154,6 +154,10 @@
   .breakdown{padding:64px 34px 48px;display:flex;flex-direction:column;}
   @media (max-width:680px){.breakdown{order:2;padding:34px 24px 48px;}}
   .breakdown .eyebrow{margin-bottom:20px;}
+  .breakdown-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .fit-link-btn{background:none;border:1px solid var(--line);color:var(--text-soft);font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;border-radius:100px;transition:color .15s,border-color .15s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fit-link-btn:hover{color:var(--text);border-color:var(--text-dim);}
+  .fit-link-btn.copied{color:#8BAE7C;border-color:rgba(139,174,124,.5);}
   .detail-fit-title{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1;letter-spacing:-.03em;margin:0 0 30px;}
   .breakdown .eyebrow{margin-bottom:30px;}
   .item-row{padding:18px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;}
@@ -860,7 +864,10 @@
     <div class="detail-grid">
       <div class="detail-photo"><img id="detailImg" src="" alt=""></div>
       <div class="breakdown">
-        <div class="eyebrow">The Breakdown</div>
+        <div class="breakdown-head">
+          <div class="eyebrow">The Breakdown</div>
+          <button class="fit-link-btn" id="copyFitLink" type="button">Copy link to this fit</button>
+        </div>
         <div id="itemList"></div>
       </div>
     </div>
@@ -1125,6 +1132,11 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   let analyticsCache = null;  // opens data for trending calc
   let showSaved = false;      // saved-only view toggle
   let activeStyle = 'all';    // style filter tab
+  // Per-fit links: maxedmethod.shop/?fit=<id> opens that exact outfit (for Pinterest pins,
+  // Instagram, DMs). Read once at load.
+  const DEEP_FIT = (()=>{ try{ return new URLSearchParams(location.search).get('fit'); }catch(e){ return null; } })();
+  let deepLinkDone = !DEEP_FIT;
+  function fitLink(id){ return location.origin + location.pathname + '?fit=' + encodeURIComponent(id); }
   try{ wishlist = JSON.parse(localStorage.getItem('mm-wishlist')||'{}'); }catch(e){}
 
   // The style tabs. To add another, drop it in here AND add a matching button in the
@@ -1347,6 +1359,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
           fits = parsed;
           render();
           paintedFromCache = true;
+          handleDeepLink(false);
         }
       }
     }catch(e){ /* ignore cache errors */ }
@@ -1377,9 +1390,39 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       if(!paintedFromCache){
         gridArea.innerHTML = '<div class="empty-state"><h2 class="title">Could not load</h2><p>Check your connection and refresh.</p></div>';
       }
+      handleDeepLink(true);
       return; // keep showing cached data if the network failed
     }
     render();
+    handleDeepLink(true);
+  }
+
+  // Open the fit named in ?fit=… — runs after the cached paint and again after the fresh
+  // load (a cached catalog can be missing a brand-new fit). `final` = last chance to find it.
+  function handleDeepLink(final){
+    if(deepLinkDone) return;
+    const fit = fits.find(f=> f.id === DEEP_FIT);
+    if(!fit){
+      if(final){
+        deepLinkDone = true;
+        // fit was removed — drop the param so the address bar isn't lying, show the shop
+        try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+      }
+      return;
+    }
+    deepLinkDone = true;
+    if(!isAdmin) trackEvent('fitLinkOpens');
+    const cat = fit.vault ? 'vault' : catOf(fit);
+    if(fit.vault && !vaultUnlocked && !isAdmin){
+      // premium fit: land them on the vault pitch instead of a locked panel
+      openVaultGate();
+      return;
+    }
+    if(activeCat !== cat){ activeCat = cat; render(); }
+    // park the page on the grid so closing the outfit lands them among the fits, not the hero
+    const bar = document.querySelector('.tabbar');
+    if(bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 12, behavior:'instant' });
+    openDetail(fit);
   }
 
   async function saveFits(retryCount){
@@ -1634,6 +1677,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
           <button class="move-btn" data-move="down" data-idx="${i}" title="Move later" ${i===filtered.length-1?'disabled':''}>▶</button>
         </div>
         <div class="admin-controls">
+          <button class="admin-icon-btn" data-copylink="${fit.id}" title="Copy this fit's link (for Pinterest)">🔗</button>
           <button class="admin-icon-btn" data-edit="${fit.id}" title="Edit">✎</button>
           <button class="admin-icon-btn" data-delete="${fit.id}" title="Delete">🗑</button>
         </div>` : ''}
@@ -1658,6 +1702,14 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     if(isAdmin){
       grid.querySelectorAll('[data-edit]').forEach(btn=>{
         btn.addEventListener('click', (e)=>{ e.stopPropagation(); openFitForm(btn.getAttribute('data-edit')); });
+      });
+      grid.querySelectorAll('[data-copylink]').forEach(btn=>{
+        btn.addEventListener('click', async (e)=>{
+          e.stopPropagation();
+          const ok = await copyText(fitLink(btn.getAttribute('data-copylink')));
+          btn.textContent = ok ? '✓' : '✕';
+          setTimeout(()=>{ btn.textContent = '🔗'; }, 1400);
+        });
       });
       grid.querySelectorAll('[data-delete]').forEach(btn=>{
         btn.addEventListener('click', (e)=>{ e.stopPropagation(); openConfirmDelete(btn.getAttribute('data-delete')); });
@@ -1727,6 +1779,11 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   const detailOverlay = document.getElementById('detailOverlay');
   function openDetail(fit){
     document.getElementById('detailImg').src = fit.photo || fit.cover;
+    currentDetailFitId = fit.id;
+    // put this fit in the address bar so copying the URL (or the browser's share) shares THIS fit
+    try{ history.replaceState(null, '', '?fit=' + encodeURIComponent(fit.id) + location.hash); }catch(e){}
+    const linkBtn = document.getElementById('copyFitLink');
+    if(linkBtn){ linkBtn.textContent = 'Copy link to this fit'; linkBtn.classList.remove('copied'); }
     const list = document.getElementById('itemList');
     list.innerHTML = '';
 
@@ -1843,14 +1900,36 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     if(panel) panel.scrollTop = 0;
   }
   let scrollLockY = 0;
+  let currentDetailFitId = null;
   function closeDetail(){
     detailOverlay.classList.remove('open');
+    currentDetailFitId = null;
+    try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
     document.body.style.position = '';
     document.body.style.top = '';
     document.body.style.width = '';
     window.scrollTo(0, scrollLockY);
   }
   document.getElementById('closeDetail').addEventListener('click', closeDetail);
+  // clipboard with a fallback — TikTok/IG in-app browsers often block navigator.clipboard
+  async function copyText(text){
+    try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }catch(e){ return false; }
+  }
+  document.getElementById('copyFitLink').addEventListener('click', async (e)=>{
+    const btn = e.currentTarget;
+    if(!currentDetailFitId) return;
+    const url = fitLink(currentDetailFitId);
+    const ok = await copyText(url);
+    btn.textContent = ok ? 'Link copied ✓' : url;
+    btn.classList.add('copied');
+    if(!isAdmin && ok) trackEvent('fitLinkCopies');
+  });
   detailOverlay.addEventListener('click', (e)=>{ if(e.target === detailOverlay) closeDetail(); });
 
   // ---------- admin unlock ----------
@@ -2229,6 +2308,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     const vaultViews = data.vaultViews || 0;
     const guideTabViews = data.guideTabViews || 0;
     const guideClicks = data.guideClicks || 0;
+    const fitLinkOpens = data.fitLinkOpens || 0;
+    const fitLinkCopies = data.fitLinkCopies || 0;
     // total opens across all fits
     const totalOpens = Object.keys(fitStats).reduce((s,id)=> s + (fitStats[id].opens||0), 0);
     // rates (guard divide-by-zero)
@@ -2335,6 +2416,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
             <tr><td>"Shop the whole fit" clicks</td><td class="num">${shopAllClicks}</td></tr>
             <tr><td>Guidebook tab views</td><td class="num">${guideTabViews}</td></tr>
             <tr><td>"Get the guide" clicks</td><td class="num">${guideClicks}</td></tr>
+            <tr><td>Visits from a fit link (Pinterest etc.)</td><td class="num">${fitLinkOpens}</td></tr>
+            <tr><td>Fit links copied by visitors</td><td class="num">${fitLinkCopies}</td></tr>
           </tbody>
         </table>
       </div>
@@ -3167,7 +3250,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     }
     // wait for the intro to finish before playing, so people actually see it.
     // if the intro was already seen this session, it's gone — play right away.
-    if(sessionStorage.getItem('mm-intro-seen')){
+    if(sessionStorage.getItem('mm-intro-seen') || DEEP_FIT){
       setTimeout(play, 250);
     } else {
       // the intro dispatches 'mm-intro-done' when it fades out
@@ -3190,7 +3273,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   (function initIntro(){
     const intro = document.getElementById('introOverlay');
     if(!intro) return;
-    if(sessionStorage.getItem('mm-intro-seen')){ intro.remove(); return; }
+    // someone tapping a link to one specific fit wants the fit, not a 3-second intro
+    if(sessionStorage.getItem('mm-intro-seen') || DEEP_FIT){ intro.remove(); return; }
     sessionStorage.setItem('mm-intro-seen','1');
 
     const SILHOUETTE_URL = "https://i.imgur.com/0HaRaKz.png";
