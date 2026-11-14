@@ -84,7 +84,7 @@
     .fit-card{aspect-ratio:3/4;}
     .fit-title{font-size:15px;}
     .fit-tag{font-size:9px;}
-    .fit-shop-cue{font-size:9px;}
+    .fit-shop-cue{font-size:9.5px;margin-top:5px;}
     .fit-card-footer{padding:12px 10px;}
     /* badges: row instead of column, and smaller — a stacked column of 2-3 tags on a
        narrow mobile card reaches down into the model's head/face. A single compact row
@@ -106,12 +106,11 @@
   .fit-card:hover .fit-card-footer{transform:translateY(0);}
   .fit-tag{display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.62);margin-bottom:0;}
   .fit-title{font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1.02;margin:0;letter-spacing:-.02em;}
-  .fit-shop-cue{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.72);text-transform:uppercase;margin-top:0;max-height:0;overflow:hidden;opacity:0;transform:translateY(6px);transition:opacity .3s ease, transform .3s ease, max-height .35s cubic-bezier(.16,1,.3,1), margin-top .35s cubic-bezier(.16,1,.3,1);}
-  .fit-card:hover .fit-shop-cue{opacity:1;transform:translateY(0);max-height:40px;margin-top:10px;}
+  .fit-shop-cue{font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;color:rgba(255,255,255,.92);text-transform:uppercase;margin-top:7px;transition:color .2s ease;}
+  .fit-shop-cue .arr{display:inline-block;transition:transform .2s ease;}
+  .fit-card:hover .fit-shop-cue{color:#fff;}
+  .fit-card:hover .fit-shop-cue .arr{transform:translateX(3px);}
   /* touch devices have no hover — show the shop cue permanently so mobile still gets the cue */
-  @media (hover:none){
-    .fit-shop-cue{opacity:1;max-height:40px;margin-top:10px;transform:none;}
-  }
   .badge-stack{position:absolute;top:12px;left:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:calc(100% - 24px);}
   .tag{font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:.01em;padding:5px 10px;border-radius:100px;white-space:nowrap;display:inline-flex;align-items:center;line-height:1.2;backdrop-filter:blur(8px);-webkit-font-smoothing:antialiased;border:1px solid transparent;}
   /* muted, editorial palette — each reads as a quiet fact, not a sales shout */
@@ -483,12 +482,26 @@
     .squad-slot{height:270px;border-radius:10px;}
   }
   @media (max-width:640px){
-    .squad-banner{height:210px;margin-top:4px;gap:4px;}
-    .squad-slot{height:205px;border-radius:8px;}
+    /* phones: no hero models at all, and a compact header so outfits fill the first screen */
+    .squad-banner{display:none !important;}
+    .hero{padding:18px 18px 4px;}
+    .hero .eyebrow{display:none;}
+    .title{font-size:clamp(30px,10vw,40px);line-height:.95;}
+    .title br{display:none;}
+    .title .thin{margin-left:.22em;}
+    .hero .amazon-note{display:none;}
+    .hero .status-badge{display:none;}
+    .hero .mobile-note{display:block;}
+    .vault-nudge{margin-top:10px;font-size:12px;padding:7px 13px;}
+    .roulette-row{padding-top:6px !important;padding-bottom:0 !important;}
+    .tabbar{margin-top:6px;}
   }
+  .mobile-note{display:none;font-family:var(--font-body);font-size:12.5px;color:var(--text-soft);margin-top:8px;line-height:1.5;}
 
   /* ---- Prices & price filter ---- */
   .pricebar{display:flex;gap:8px;padding:14px 28px 14px;flex-wrap:wrap;}
+  /* style sub-tabs retired — every tab just shows all of its fits */
+  #priceBar{display:none !important;}
   .price-tab{font-family:var(--font-body);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;background:var(--surface-2);color:var(--text-soft);border:1px solid var(--line);padding:8px 16px;border-radius:100px;transition:background .15s,color .15s,border-color .15s;-webkit-font-smoothing:antialiased;}
   .price-tab:hover{color:var(--text-soft);}
   .price-tab.active{background:var(--text);color:var(--bg);border-color:var(--text);}
@@ -705,6 +718,7 @@
     <div class="hero">
       <div class="eyebrow">Curated fits, fully shoppable</div>
       <h1 class="title">SHOP<br><span class="thin">THE FITS</span></h1>
+      <p class="mobile-note">Tap a fit — every piece links straight to Amazon.</p>
       <p class="amazon-note">Every piece links to Amazon — for the best prices, trusted checkout, and the most size &amp; color options in one place.</p>
       <div class="status-badge"><span class="status-dot"></span>Currently adding more outfits</div>
       <div><button class="vault-nudge" id="vaultNudge" type="button"><span class="vn-star">✦</span> Early Access and Premium Fits in the Vault <span class="vn-arrow">→</span></button></div>
@@ -765,7 +779,7 @@
     </div>
     <span class="count" id="fitCount"></span>
   </div>
-  <div class="pricebar" id="priceBar">
+  <div class="pricebar" id="priceBar" style="display:none">
     <button class="price-tab active" data-style="all">All</button>
     <button class="price-tab" data-style="streetwear">Streetwear</button>
     <button class="price-tab" data-style="softboy">Softboy</button>
@@ -1496,6 +1510,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     // an id-based match kept silently pointing at a fit that wasn't on screen. Titles are
     // stable, so this just works.
     let mostShoppedTitle = null;
+    let mostShoppedId = null;
     if(analyticsCache && analyticsCache.fitStats){
       const fs = analyticsCache.fitStats;
       // total clicks per title (a title can appear under several old ids — sum them all)
@@ -1512,6 +1527,17 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         if(c > topClicks){ topClicks = c; mostShoppedTitle = t; }
       });
       if(topClicks < 5) mostShoppedTitle = null; // needs real traction, never handed out
+      // A post's fits often share one title, so the title alone can light up several cards.
+      // Badge exactly ONE: the fit under that title with the most clicks on its own id
+      // (falls back to the first one if none of the current ids have clicks yet).
+      if(mostShoppedTitle){
+        let best = -1;
+        realFiltered.forEach(({f})=>{
+          if((f.title||'').trim().toLowerCase() !== mostShoppedTitle) return;
+          const c = (fs[f.id] && fs[f.id].clicks) || 0;
+          if(c > best){ best = c; mostShoppedId = f.id; }
+        });
+      }
     }
 
     // CREATOR'S PICK: rotates weekly. Honest claim — it's simply the one being featured.
@@ -1543,7 +1569,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         if(vaultHasTag(fit,'early'))   badges.push('<span class="tag tag-early">Early Access</span>');
         if(vaultHasTag(fit,'premium')) badges.push('<span class="tag tag-exclusive">Premium</span>');
       } else if(!isAdmin){
-        if(mostShoppedTitle && (fit.title||'').trim().toLowerCase() === mostShoppedTitle){
+        if(mostShoppedId && fit.id === mostShoppedId){
           badges.push('<span class="tag tag-shopped">Most shopped</span>');
         }
         if(fit.id === lowestPriceId)  badges.push('<span class="tag tag-value">Lowest price</span>');
@@ -1596,7 +1622,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         ${badgeStack}
         <div class="fit-card-footer">
           <span class="fit-tag">FIT ${String(fitNum).padStart(2,'0')}</span>
-          <div class="fit-shop-cue">Shop ${itemCount} ${itemCount === 1 ? 'piece' : 'pieces'} →</div>
+          <div class="fit-shop-cue">Shop ${itemCount} ${itemCount === 1 ? 'piece' : 'pieces'} <span class="arr">→</span></div>
         </div>
         ${!isAdmin ? `
         <button class="fit-heart ${saved?'saved':''}" data-heart="${fit.id}" title="${saved?'Saved':'Save for later'}">${saved?'♥':'♡'}</button>
