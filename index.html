@@ -167,6 +167,7 @@
   .pair-banner.show{transform:translate(-50%,0);}
   .pair-banner button{background:#111;color:#F5F3ED;border:none;border-radius:100px;padding:6px 12px;font-size:12px;font-weight:600;}
   .admin-icon-btn.is-paired{outline:2px solid #C9A15A;}
+  .fit-card.pair-target{outline:2px dashed rgba(201,161,90,.7);outline-offset:-4px;cursor:copy;}
   .fit-link-btn:hover{color:var(--text);border-color:var(--text-dim);}
   .fit-link-btn.copied{color:#8BAE7C;border-color:rgba(139,174,124,.5);}
   .detail-fit-title{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1;letter-spacing:-.03em;margin:0 0 30px;}
@@ -1607,7 +1608,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       const fit = entry.f;
       const isTeaser = fit.vault && activeCat !== 'vault';
       const card = document.createElement('div');
-      card.className = 'fit-card' + (isTeaser ? ' fit-card-locked' : '');
+      card.className = 'fit-card' + (isTeaser ? ' fit-card-locked' : '') + (isAdmin && pairingFrom && !isTeaser && fit.id !== pairingFrom ? ' pair-target' : '');
       card.setAttribute('data-index', i); // filtered index
       card.style.animationDelay = (i * 90) + 'ms'; // sequential fade, no cap so order stays correct
       if(isAdmin && !isTeaser) card.setAttribute('draggable', 'true');
@@ -1813,6 +1814,13 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   async function startPairing(id){
     const fit = findFit(id);
     if(!fit) return;
+    // already mid-pairing: tapping 👫 on the second fit FINISHES the pair (it used to restart
+    // pairing from that fit and flip tabs again — the endless girl/boy/girl/boy loop)
+    if(pairingFrom){
+      if(id === pairingFrom){ pairingFrom = null; hidePairBanner(); render(); return; }
+      finishPairing(id);
+      return;
+    }
     if(fit.partner){
       if(!confirm('This fit is paired with a duo fit. Unpair them?')) return;
       const other = findFit(fit.partner);
