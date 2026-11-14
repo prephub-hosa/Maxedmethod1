@@ -156,6 +156,17 @@
   .breakdown .eyebrow{margin-bottom:20px;}
   .breakdown-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
   .fit-link-btn{background:none;border:1px solid var(--line);color:var(--text-soft);font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;border-radius:100px;transition:color .15s,border-color .15s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .duo-switch{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 18px;padding:9px 14px 9px 9px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;color:var(--text);text-align:left;transition:border-color .15s,background .15s;}
+  .duo-switch:hover{border-color:var(--text-dim);background:var(--surface);}
+  .duo-switch img{width:44px;height:58px;object-fit:cover;border-radius:7px;background:var(--bg-2);flex-shrink:0;}
+  .duo-switch span{flex:1;font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.01em;display:flex;flex-direction:column;gap:3px;}
+  .duo-switch small{font-family:var(--font-mono);font-weight:400;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim);}
+  .duo-switch b{font-size:18px;color:var(--text-soft);transition:transform .15s;}
+  .duo-switch:hover b{transform:translateX(3px);}
+  .pair-banner{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:400;display:flex;align-items:center;gap:14px;background:#F5F3ED;color:#111;font-family:var(--font-body);font-size:14px;font-weight:600;padding:12px 14px 12px 18px;border-radius:100px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.16,1,.3,1);max-width:calc(100% - 32px);}
+  .pair-banner.show{transform:translate(-50%,0);}
+  .pair-banner button{background:#111;color:#F5F3ED;border:none;border-radius:100px;padding:6px 12px;font-size:12px;font-weight:600;}
+  .admin-icon-btn.is-paired{outline:2px solid #C9A15A;}
   .fit-link-btn:hover{color:var(--text);border-color:var(--text-dim);}
   .fit-link-btn.copied{color:#8BAE7C;border-color:rgba(139,174,124,.5);}
   .detail-fit-title{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1;letter-spacing:-.03em;margin:0 0 30px;}
@@ -1136,6 +1147,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   // Instagram, DMs). Read once at load.
   const DEEP_FIT = (()=>{ try{ return new URLSearchParams(location.search).get('fit'); }catch(e){ return null; } })();
   let deepLinkDone = !DEEP_FIT;
+  let pairingFrom = null; // owner: id of the fit waiting to be paired with its duo partner
   function fitLink(id){ return location.origin + location.pathname + '?fit=' + encodeURIComponent(id); }
   try{ wishlist = JSON.parse(localStorage.getItem('mm-wishlist')||'{}'); }catch(e){}
 
@@ -1664,7 +1676,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         <img class="fit-cover" src="${escapeAttr(fit.cover)}" alt="${escapeAttr(fit.title)}" onerror="this.style.background='#201F1D'">
         ${badgeStack}
         <div class="fit-card-footer">
-          <span class="fit-tag">FIT ${String(fitNum).padStart(2,'0')}</span>
+          <span class="fit-tag">FIT ${String(fitNum).padStart(2,'0')}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
           <div class="fit-shop-cue">Shop ${itemCount} ${itemCount === 1 ? 'piece' : 'pieces'} <span class="arr">→</span></div>
         </div>
         ${!isAdmin ? `
@@ -1678,6 +1690,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         </div>
         <div class="admin-controls">
           <button class="admin-icon-btn" data-copylink="${fit.id}" title="Copy this fit's link (for Pinterest)">🔗</button>
+          <button class="admin-icon-btn${fit.partner ? ' is-paired' : ''}" data-pair="${fit.id}" title="${fit.partner ? 'Paired with a duo fit — tap to unpair' : 'Pair with his/her duo fit'}">👫</button>
           <button class="admin-icon-btn" data-edit="${fit.id}" title="Edit">✎</button>
           <button class="admin-icon-btn" data-delete="${fit.id}" title="Delete">🗑</button>
         </div>` : ''}
@@ -1687,6 +1700,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
         if(e.target.closest('.move-controls')) return;
         if(e.target.closest('.drag-hint')) return;
         if(e.target.closest('.fit-heart')) return;
+        if(isAdmin && pairingFrom){ finishPairing(fit.id); return; }
         openDetail(fit);
       });
       grid.appendChild(card);
@@ -1702,6 +1716,9 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     if(isAdmin){
       grid.querySelectorAll('[data-edit]').forEach(btn=>{
         btn.addEventListener('click', (e)=>{ e.stopPropagation(); openFitForm(btn.getAttribute('data-edit')); });
+      });
+      grid.querySelectorAll('[data-pair]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{ e.stopPropagation(); startPairing(btn.getAttribute('data-pair')); });
       });
       grid.querySelectorAll('[data-copylink]').forEach(btn=>{
         btn.addEventListener('click', async (e)=>{
@@ -1777,6 +1794,56 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
 
   // ---------- detail overlay ----------
   const detailOverlay = document.getElementById('detailOverlay');
+  // ---------- duo pairing (owner) ----------
+  // A duo post = his fit + her fit. Pairing them puts a "Shop her fit →" / "Shop his fit →"
+  // switch inside each breakdown, so one pin / one link sells both outfits.
+  function findFit(id){ return fits.find(f=> f.id === id); }
+  function showPairBanner(msg, withCancel){
+    let b = document.getElementById('pairBanner');
+    if(!b){
+      b = document.createElement('div');
+      b.id = 'pairBanner'; b.className = 'pair-banner';
+      document.body.appendChild(b);
+    }
+    b.innerHTML = `<span>${msg}</span>${withCancel ? '<button type="button" id="pairCancel">Cancel</button>' : ''}`;
+    b.classList.add('show');
+    if(withCancel) b.querySelector('#pairCancel').addEventListener('click', ()=>{ pairingFrom = null; hidePairBanner(); render(); });
+  }
+  function hidePairBanner(){ const b = document.getElementById('pairBanner'); if(b) b.classList.remove('show'); }
+  async function startPairing(id){
+    const fit = findFit(id);
+    if(!fit) return;
+    if(fit.partner){
+      if(!confirm('This fit is paired with a duo fit. Unpair them?')) return;
+      const other = findFit(fit.partner);
+      delete fit.partner;
+      if(other && other.partner === id) delete other.partner;
+      render();
+      await saveFits();
+      showPairBanner('Unpaired ✓', false); setTimeout(hidePairBanner, 1600);
+      return;
+    }
+    pairingFrom = id;
+    const other = (catOf(fit) === 'women') ? 'men' : 'women';
+    activeCat = other;
+    render();
+    const bar = document.querySelector('.tabbar');
+    if(bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 12, behavior:'smooth' });
+    showPairBanner(`Now tap ${other === 'women' ? 'her' : 'his'} fit to pair them`, true);
+  }
+  async function finishPairing(id){
+    const a = findFit(pairingFrom), b = findFit(id);
+    pairingFrom = null;
+    if(!a || !b || a.id === b.id){ hidePairBanner(); render(); return; }
+    // a fit only has one duo partner — clear any old pairings on either side
+    [a, b].forEach(f=>{ if(f.partner){ const old = findFit(f.partner); if(old && old.partner === f.id) delete old.partner; } });
+    a.partner = b.id; b.partner = a.id;
+    render();
+    const ok = await saveFits();
+    showPairBanner(ok ? 'Paired ✓ — their breakdowns now link to each other' : 'Could not save — try again', false);
+    setTimeout(hidePairBanner, 2200);
+  }
+
   function openDetail(fit){
     document.getElementById('detailImg').src = fit.photo || fit.cover;
     currentDetailFitId = fit.id;
@@ -1795,6 +1862,20 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     // all. So on mobile the button becomes a one-tap-per-item sequence instead: each tap is
     // its own genuine gesture, which every browser (including in-app ones) treats like a
     // normal link tap and reliably opens.
+    // duo switch: jump to the partner's breakdown (only if the partner is viewable)
+    const partner = fit.partner ? findFit(fit.partner) : null;
+    if(partner && (!partner.vault || vaultUnlocked || isAdmin)){
+      const who = (catOf(partner) === 'women') ? 'her' : 'his';
+      const duo = document.createElement('button');
+      duo.type = 'button';
+      duo.className = 'duo-switch';
+      duo.innerHTML = `<img src="${escapeAttr(partner.cover)}" alt=""><span><small>Duo fit</small>Shop ${who} fit</span><b>→</b>`;
+      duo.addEventListener('click', ()=>{
+        if(!isAdmin) trackEvent('duoSwitches');
+        openDetail(partner); // overlay stays open; content swaps in place
+      });
+      list.appendChild(duo);
+    }
     const linkedItems = (fit.items||[]).filter(it=>it.url);
     const isMobile = window.matchMedia('(max-width:640px)').matches;
     if(linkedItems.length > 1){
@@ -1889,12 +1970,16 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       list.appendChild(totalRow);
     }
     if(!isAdmin) trackOpen(fit);
+    const wasOpen = detailOverlay.classList.contains('open');
     detailOverlay.classList.add('open');
     // lock the background so touch-scroll stays inside the panel, not the homepage
-    scrollLockY = window.scrollY;
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollLockY}px`;
-    document.body.style.width = '100%';
+    // (skip if already open — e.g. switching to the duo fit — or we'd lose the real scroll spot)
+    if(!wasOpen){
+      scrollLockY = window.scrollY;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollLockY}px`;
+      document.body.style.width = '100%';
+    }
     // start the panel scrolled to top each time
     const panel = detailOverlay.querySelector('.detail-panel');
     if(panel) panel.scrollTop = 0;
@@ -1948,6 +2033,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       document.getElementById('requestsFab').style.display = 'none';
       document.getElementById('supFab').style.display = 'none';
       document.getElementById('guideFab').style.display = 'none';
+      pairingFrom = null; hidePairBanner();
       render();
     } else {
       document.getElementById('passInput').value = '';
@@ -2418,6 +2504,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
             <tr><td>"Get the guide" clicks</td><td class="num">${guideClicks}</td></tr>
             <tr><td>Visits from a fit link (Pinterest etc.)</td><td class="num">${fitLinkOpens}</td></tr>
             <tr><td>Fit links copied by visitors</td><td class="num">${fitLinkCopies}</td></tr>
+            <tr><td>"Shop his/her fit" duo taps</td><td class="num">${data.duoSwitches || 0}</td></tr>
           </tbody>
         </table>
       </div>
