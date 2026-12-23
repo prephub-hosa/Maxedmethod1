@@ -48,6 +48,9 @@
   .nav-link{background:none;border:none;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-soft);padding:4px 0;position:relative;transition:color .18s;}
   .nav-link::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--text);transition:width .22s ease;}
   .nav-link:hover{color:var(--text);}
+  @media (max-width:480px){ .topbar-nav{gap:13px;} .nav-link{font-size:10px;letter-spacing:.05em;} }
+  .vault-code-row input{min-width:0;flex:1 1 0;}
+  .vault-code-row .btn{flex:none;}
   .nav-link:hover::after{width:100%;}
 
   /* ---- Hero ---- */
@@ -729,6 +732,7 @@
     <div class="topbar-nav">
       <button class="nav-link" data-scrollto="reviewsAnchor">Reviews</button>
       <button class="nav-link" data-scrollto="updatesAnchor">Updates</button>
+      <button class="nav-link" data-open-requests>Requests</button>
     </div>
   </div>
   <div class="hero-wrap">
@@ -908,10 +912,11 @@
   <div class="modal-box vault-modal-box">
     <div class="vault-lock-icon">✦</div>
     <h3 class="modal-title">For Premium Supporters Only</h3>
-    <p class="vault-modal-sub">The Vault has tons of <b>early-access</b> &amp; <b>premium outfits</b><br>— plus a <b>direct line</b> to request fits &amp; ask me anything.<br><b class="vault-price">Unlock it for $1.99</b> — pay what you want, and you'll get the code.</p>
+    <p class="vault-modal-sub">The Vault has tons of <b>early-access</b> &amp; <b>premium outfits</b>.<br><b class="vault-price">Unlock it for $1.99</b> — pay what you want, and you'll get the code.</p>
     <div class="vault-count">✦ More Fits Inside</div>
     <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock the Vault →</a>
     <button type="button" class="vault-reviews-link" id="vaultReviewsLink">See what supporters are saying →</button>
+    <button type="button" class="vault-reviews-link" id="vaultReqLink">Request a fit for free →</button>
     <button type="button" class="vault-reviews-link" id="vaultHallLink" style="display:none;">See the Hall of Supporters →</button>
     <div class="vault-code-row">
       <input type="text" id="vaultCodeInput" placeholder="Already have a code? Enter it" autocomplete="off">
@@ -922,13 +927,13 @@
   </div>
 </div>
 
-<!-- Supporter: submit a request / question + see your own thread -->
+<!-- Anyone: submit a request / question + see your own thread -->
 <div class="modal-backdrop" id="reqModal">
   <div class="modal-box req-modal-box">
     <button class="vault-modal-close" id="reqModalClose" aria-label="Close">✕</button>
     <div class="vault-lock-icon">✦</div>
     <h3 class="modal-title">Requests &amp; Questions</h3>
-    <p class="req-sub">Supporters get a direct line — request fit types, ask where something's from, or ask anything. I read every one and reply here.</p>
+    <p class="req-sub">Request fit types, ask where something's from, or ask anything. Free for everyone. Replies show up here, on this same device.</p>
     <textarea id="reqText" class="req-textarea" rows="3" maxlength="600" placeholder="Type your request or question…"></textarea>
     <input type="text" id="reqName" class="req-name" maxlength="40" placeholder="Name (optional)">
     <div class="error-text" id="reqError" style="display:none;"></div>
@@ -942,7 +947,7 @@
 <div class="modal-backdrop" id="reqInboxModal">
   <div class="modal-box req-inbox-box">
     <button class="vault-modal-close" id="reqInboxClose" aria-label="Close">✕</button>
-    <h3 class="modal-title">Supporter Requests</h3>
+    <h3 class="modal-title">Requests &amp; Questions</h3>
     <div class="req-inbox-filters">
       <button class="req-filter active" data-reqfilter="open">Needs reply</button>
       <button class="req-filter" data-reqfilter="all">All</button>
@@ -1111,7 +1116,7 @@ const REVIEWS_DOC = doc(db, "maxedmethod", "reviews");
 const SUBSCRIBERS_DOC = doc(db, "maxedmethod", "subscribers");
 const SETTINGS_DOC = doc(db, "maxedmethod", "settings");
 const REQUESTS_DOC = doc(db, "maxedmethod", "requests");
-// stable per-browser id so a supporter sees their own thread + replies without any login
+// stable per-browser id so a visitor sees their own thread + replies without any login
 let myUid = '';
 try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); localStorage.setItem('mm-uid', myUid); } }catch(e){ myUid = 'u_' + Math.random().toString(36).slice(2,10); }
 
@@ -1129,14 +1134,14 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   let vaultUnlocked = false;
   try{ vaultUnlocked = localStorage.getItem('mm-vault') === '1'; }catch(e){}
   let vaultCode = '';      // shared supporter code (owner-set, stored in settings)
-  let supporterUrl = '';   // Gumroad "become a supporter" link (owner-set)
+  let supporterUrl = '';   // Stripe payment link for Vault access (owner-set)
   let topSupporters = [];  // [{name, amount}] owner-managed Hall of Supporters
   // Locked vault slots in the Men's/Women's grids: one per real vault fit in that tab, PLUS this
   // many "Next drop" slots (owner-set in Vault Setup). The extras are labelled as upcoming —
   // never presented as fits that are already inside.
   let vaultExtraSlots = 3;
   // Guidebook (owner-set in the "Guidebook" admin button; these are the fallbacks)
-  let guideUrl   = 'https://tykimm.gumroad.com/l/cpcjio';
+  let guideUrl   = 'https://buy.stripe.com/3cI7sMey0b2gdFOgCE5Rm00';
   let guidePrice = '$5.99';
   let editingId = null; // id of fit currently being edited, null = new
   let itemDraft = [];
@@ -1534,9 +1539,10 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       }
       return;
     }
-    // Supporters (unlocked, non-owner) get a "Requests & Questions" bar at the top of the Vault
+    // "Requests & Questions" is free for everyone (the Vault sells fits only, not personal replies).
+    // The Vault keeps its shortcut bar; everyone else opens it from the top nav.
     const vaultReqBar = (activeCat === 'vault' && vaultUnlocked && !isAdmin)
-      ? '<button class="vault-req-bar" id="vaultReqBar">✦ Request a fit or ask a question — supporters get a direct line →</button>'
+      ? '<button class="vault-req-bar" id="vaultReqBar">✦ Request a fit or ask a question →</button>'
       : '';
     gridArea.innerHTML = vaultReqBar + '<div class="fits-grid" id="fitsGrid"></div>';
     const grid = document.getElementById('fitsGrid');
@@ -2528,7 +2534,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
             <tr><td>Vault tab views (supporters)</td><td class="num">${vaultViews}</td></tr>
           </tbody>
         </table>
-        <p class="analytics-note" style="margin-top:8px;">If "Vault unlocks" is much higher than the number of codes you've sold on Gumroad, the shared code is being passed around — time to rotate it in Vault Setup.</p>
+        <p class="analytics-note" style="margin-top:8px;">If "Vault unlocks" is much higher than the number of Vault sales in Stripe (plus older Gumroad ones), the shared code is being passed around — time to change it in Vault Setup and in the Stripe after-payment message.</p>
       </div>
 
       <div class="cat-block">
@@ -2825,7 +2831,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     const gf = document.getElementById('guideFab');
     if(!gf) return;
     gf.addEventListener('click', async ()=>{
-      const url = prompt('Guidebook link (where the "Get the guide" button goes):', guideUrl || '');
+      const url = prompt('Guidebook payment link from Stripe (where the "Get the guide" button goes):', guideUrl || '');
       if(url === null) return;
       const price = prompt('Price shown on the button (e.g. $5.99 — leave blank to hide):', guidePrice || '');
       if(price === null) return;
@@ -3671,9 +3677,9 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     const vf = document.getElementById('vaultFab');
     if(!vf) return;
     vf.addEventListener('click', async ()=>{
-      const url = prompt('Gumroad "become a supporter" link (buyers land here):', supporterUrl || '');
+      const url = prompt('Vault payment link from Stripe (buyers land here):', supporterUrl || '');
       if(url === null) return;
-      const code = prompt('Shared supporter unlock code (give this to buyers via Gumroad):', vaultCode || '');
+      const code = prompt('Shared supporter unlock code (also put this in the Stripe link\'s after-payment message):', vaultCode || '');
       if(code === null) return;
       const extraIn = prompt('Locked vault slots in Men\'s/Women\'s: each tab always gets one per vault fit. How many EXTRA "Next drop" slots on top of that? (0–24)', String(vaultExtraSlots));
       if(extraIn === null) return;
@@ -3688,7 +3694,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     });
   })();
 
-  // ---------- requests & questions board (async, supporter-only) ----------
+  // ---------- requests & questions board (async, open to everyone) ----------
   const reqModal = document.getElementById('reqModal');
   const reqInboxModal = document.getElementById('reqInboxModal');
   let reqCache = null;        // cached items array
@@ -3701,7 +3707,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
     return reqCache;
   }
 
-  // ----- supporter side -----
+  // ----- visitor side -----
   function openRequests(){
     reqModal.classList.add('open');
     document.getElementById('reqError').style.display = 'none';
@@ -3741,6 +3747,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       setTimeout(()=>{ btn.disabled=false; btn.textContent='Send'; }, 1400);
     }catch(e){ err.textContent='Could not send — try again.'; err.style.display='block'; btn.disabled=false; btn.textContent='Send'; }
   });
+  document.querySelectorAll('[data-open-requests]').forEach(b=> b.addEventListener('click', openRequests));
+  document.getElementById('vaultReqLink').addEventListener('click', ()=>{ vaultModal.classList.remove('open'); openRequests(); });
   document.getElementById('reqModalClose').addEventListener('click', ()=> reqModal.classList.remove('open'));
   reqModal.addEventListener('click', e=>{ if(e.target===reqModal) reqModal.classList.remove('open'); });
 
