@@ -65,13 +65,23 @@
   .guide-note a{color:#B8935A;text-decoration:none;font-weight:600;border-bottom:1px solid rgba(184,147,90,.35);transition:border-color .15s;}
   .guide-note a:hover{border-color:#B8935A;}
   .status-badge{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 14px;border:1px solid var(--line);border-radius:100px;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--text-soft);}
-  .vault-nudge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-family:var(--font-body);font-size:12.5px;font-weight:500;color:#E3B871;background:rgba(201,161,90,.09);border:1px solid rgba(201,161,90,.4);border-radius:100px;padding:8px 15px;cursor:pointer;animation:vault-nudge-glow 2.8s ease-in-out infinite;transition:background .15s,border-color .15s;}
-  .vault-nudge:hover{background:rgba(201,161,90,.16);border-color:rgba(201,161,90,.62);}
-  .vault-nudge .vn-star{color:#C9A15A;font-size:13px;}
-  .vault-nudge .vn-arrow{display:inline-block;transition:transform .15s;}
-  .vault-nudge:hover .vn-arrow{transform:translateX(3px);}
-  @keyframes vault-nudge-glow{0%,100%{box-shadow:0 0 0 rgba(201,161,90,0);}50%{box-shadow:0 0 15px rgba(201,161,90,.3);}}
-  @media (prefers-reduced-motion:reduce){ .vault-nudge{animation:none;} }
+  /* price-rise bar: the first thing on the page until the Vault is unlocked */
+  .vault-bar{display:block;width:100%;padding:12px 16px;border:none;background:linear-gradient(90deg,#C9A15A,#E9C481 50%,#C9A15A);color:#0C0C0B;font-family:var(--font-body);font-size:15px;font-weight:600;line-height:1.4;text-align:center;cursor:pointer;}
+  .vault-bar[hidden]{display:none;}
+  .vault-bar b{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;}
+  .vault-bar:hover{filter:brightness(1.06);}
+  /* the Vault's spot in the hero */
+  .vault-card{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;max-width:500px;margin-top:22px;padding:18px 20px;border:1px solid rgba(201,161,90,.5);border-radius:16px;background:linear-gradient(120deg,rgba(201,161,90,.2),rgba(201,161,90,.05) 70%);color:var(--text);text-align:left;font-family:var(--font-body);cursor:pointer;transition:border-color .15s,background-color .15s;}
+  .vault-card:hover{border-color:#E3B871;background-color:rgba(201,161,90,.08);}
+  .vc-title{display:block;font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.15;letter-spacing:-.01em;color:#E3B871;}
+  .vc-sub{display:block;margin-top:5px;font-size:14px;line-height:1.45;color:var(--text);}
+  .vc-go{display:inline-block;margin-top:12px;padding:8px 15px;border-radius:100px;background:#E3B871;color:#0C0C0B;font-size:14px;font-weight:700;}
+  /* real Vault covers, blurred */
+  .vault-peek{display:flex;flex:none;}
+  .vault-peek:empty{display:none;}
+  .vault-peek span{display:block;width:58px;height:82px;border-radius:9px;overflow:hidden;border:1px solid rgba(227,184,113,.55);background:#1A1815;}
+  .vault-peek span+span{margin-left:-26px;}
+  .vault-peek img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.8);transform:scale(1.2);}
   .status-dot{width:6px;height:6px;border-radius:50%;background:#8BAE7C;flex-shrink:0;animation:pulse-dot 2s ease-in-out infinite;}
   @keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:.35;}}
 
@@ -284,8 +294,14 @@
   .vault-modal-sub{font-family:var(--font-body);font-size:13.5px;line-height:1.55;color:var(--text-soft);margin:0 0 20px;}
   .vault-modal-sub .vault-price{color:#E3B871;font-weight:700;}
   .vault-modal-sub b{color:var(--text);font-weight:700;}
-  .vault-count{display:flex;width:fit-content;align-items:center;gap:7px;margin:0 auto 16px;padding:7px 15px;border:1px solid rgba(201,161,90,.35);background:rgba(201,161,90,.08);border-radius:100px;font-family:var(--font-body);font-size:13px;font-weight:500;letter-spacing:.01em;color:#E3B871;-webkit-font-smoothing:antialiased;}
-  .vault-count b{color:#F5F3ED;font-weight:700;}
+  .vault-modal-box .vault-peek{justify-content:center;margin:0 0 16px;}
+  .vault-modal-box .vault-peek span{width:64px;height:90px;}
+  .vault-modal-box .vault-peek span+span{margin-left:7px;}
+  .vault-perks{list-style:none;margin:0 auto 18px;padding:0;width:fit-content;max-width:100%;text-align:left;font-family:var(--font-body);font-size:14.5px;line-height:1.5;color:var(--text);}
+  .vault-perks li{padding:3px 0 3px 24px;position:relative;}
+  .vault-perks li::before{content:"✦";position:absolute;left:0;color:#E3B871;}
+  .vault-rise{margin:12px 0 4px;font-family:var(--font-body);font-size:14px;font-weight:600;color:#E3B871;}
+  .aff-note{font-family:var(--font-body);font-size:12px;line-height:1.5;letter-spacing:0;text-transform:none;color:var(--text-soft);margin:18px 0 0;}
   /* ===== Hall of Supporters ===== */
   .supporters{padding:52px 22px 40px;border-top:1px solid var(--line);background:radial-gradient(120% 100% at 50% 0%, rgba(201,161,90,.06), transparent 60%);}
   .supporters-inner{max-width:900px;margin:0 auto;text-align:center;}
@@ -512,7 +528,10 @@
     .hero .amazon-note{display:none;}
     .hero .status-badge{display:none;}
     .hero .mobile-note{display:block;}
-    .vault-nudge{margin-top:10px;font-size:12px;padding:7px 13px;}
+    .vault-bar{font-size:14px;padding:10px 12px;}
+    .vault-card{margin-top:12px;padding:14px 16px;gap:12px;}
+    .vc-title{font-size:19px;}
+    .vc-go{margin-top:10px;padding:7px 13px;}
     .roulette-row{padding-top:6px !important;padding-bottom:0 !important;}
     .tabbar{margin-top:6px;}
   }
@@ -727,6 +746,7 @@
   <button class="intro-skip" id="introSkip">Skip →</button>
 </div>
 <div id="app">
+  <button class="vault-bar" id="vaultBar" type="button" hidden></button>
   <div class="topbar">
     <div class="wordmark">MAXEDMETHOD</div>
     <div class="topbar-nav">
@@ -742,7 +762,10 @@
       <p class="mobile-note">Tap a fit — every piece links straight to Amazon.</p>
       <p class="amazon-note">Every piece links to Amazon — for the best prices, trusted checkout, and the most size &amp; color options in one place.</p>
       <div class="status-badge"><span class="status-dot"></span>Currently adding more outfits</div>
-      <div><button class="vault-nudge" id="vaultNudge" type="button"><span class="vn-star">✦</span> Early Access and Premium Fits in the Vault <span class="vn-arrow">→</span></button></div>
+      <button class="vault-card" id="vaultNudge" type="button">
+        <span><span class="vc-title">✦ The Vault</span><span class="vc-sub" id="vcSub">Early-access and premium fits.</span><span class="vc-go" id="vcGo">Open the Vault</span></span>
+        <span class="vault-peek" data-peek="3" aria-hidden="true"></span>
+      </button>
     </div>
     <div class="squad-banner" id="squadBanner">
       <div class="squad-slot" data-i="0" data-cat="men">
@@ -860,7 +883,7 @@
         <div class="email-success" id="emailSuccess" style="display:none;">You're on the list. 🖤</div>
       </div>
     </div>
-    <div class="community-foot">MAXEDMETHOD — follow for daily fits</div>
+    <div class="community-foot">MAXEDMETHOD — follow for daily fits<p class="aff-note">As an Amazon Associate I earn from qualifying purchases.</p></div>
   </div>
 </div>
 
@@ -886,6 +909,7 @@
           <button class="fit-link-btn" id="copyFitLink" type="button">Copy link to this fit</button>
         </div>
         <div id="itemList"></div>
+        <p class="aff-note">As an Amazon Associate I earn from qualifying purchases.</p>
       </div>
     </div>
   </div>
@@ -910,11 +934,12 @@
 <!-- Vault supporter gate modal -->
 <div class="modal-backdrop" id="vaultModal">
   <div class="modal-box vault-modal-box">
-    <div class="vault-lock-icon">✦</div>
-    <h3 class="modal-title">For Premium Supporters Only</h3>
-    <p class="vault-modal-sub">The Vault has tons of <b>early-access</b> &amp; <b>premium outfits</b>.<br><b class="vault-price">Unlock it for $1.99</b> — pay what you want, and you'll get the code.</p>
-    <div class="vault-count">✦ More Fits Inside</div>
-    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock the Vault →</a>
+    <h3 class="modal-title">✦ Unlock the Vault</h3>
+    <div class="vault-peek" data-peek="4" aria-hidden="true"></div>
+    <ul class="vault-perks" id="vaultPerks"></ul>
+    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock for $1.99 →</a>
+    <p class="vault-rise" id="vaultRise" hidden></p>
+    <p class="vault-modal-sub" style="margin:4px 0 6px;">$1.99 or more. Your code comes right after.</p>
     <button type="button" class="vault-reviews-link" id="vaultReviewsLink">See what supporters are saying →</button>
     <button type="button" class="vault-reviews-link" id="vaultReqLink">Request a fit for free →</button>
     <button type="button" class="vault-reviews-link" id="vaultHallLink" style="display:none;">See the Hall of Supporters →</button>
@@ -1140,6 +1165,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   // many "Next drop" slots (owner-set in Vault Setup). The extras are labelled as upcoming —
   // never presented as fits that are already inside.
   let vaultExtraSlots = 3;
+  const VAULT_PRICE = '$1.99';      // also set on the Stripe link: change both together
+  let vaultNextPrice = '$3.99';     // what it is going up to (owner-set in Vault Setup; blank hides the notice)
   // Guidebook (owner-set in the "Guidebook" admin button; these are the fallbacks)
   let guideUrl   = 'https://buy.stripe.com/3cI7sMey0b2gdFOgCE5Rm00';
   let guidePrice = '$5.99';
@@ -1489,6 +1516,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   }
 
   function render(){
+    syncVaultHype();
     document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.getAttribute('data-cat')===activeCat));
     syncStyleTabLabels(); // "Softboy" in men's, "Soft Girl" in women's
 
@@ -1642,7 +1670,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       const badgeStack = badges.length ? `<div class="badge-stack">${badges.join('')}</div>` : '';
       // Anonymous locked vault slot (one per un-teased vault fit, plus the "Next drop" extras).
       if(fit.placeholder){
-        const sub = fit.upcoming ? 'Next drop' : (isAdmin ? 'Vault fit (not teased)' : 'Tap to unlock');
+        const sub = fit.upcoming ? 'Next drop' : (isAdmin ? 'Vault fit (not teased)' : 'Unlock for ' + VAULT_PRICE);
         card.innerHTML = `
           ${fit.cover
             ? `<img class="fit-cover fit-cover-blurred${fit.flip?' slot-flip':''}" src="${escapeAttr(fit.cover)}" alt="Vault slot — supporters only" onerror="this.style.background='#201F1D'">`
@@ -1666,7 +1694,7 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
           <div class="vault-lock-overlay">
             <div class="vlo-star">✦</div>
             <div class="vlo-label">Vault</div>
-            <div class="vlo-sub">${isAdmin ? 'Public teaser (owner view)' : 'Tap to unlock'}</div>
+            <div class="vlo-sub">${isAdmin ? 'Public teaser (owner view)' : 'Unlock for ' + VAULT_PRICE}</div>
           </div>
           <div class="fit-card-footer"><span class="fit-tag">✦ VAULT${isAdmin ? ' · TEASER' : ''}</span></div>
           ${isAdmin ? `
@@ -2730,7 +2758,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
   // Note: deliberately NOT re-fetching analytics on tab switch. Analytics is loaded once at
   // boot and kept up to date locally by bumpFitStat. An extra fetch here was overwriting the
   // cache mid-render and making click-based badges flicker out when switching sections.
-  // hero gold bubble → jump to the Vault (reuses the tab's gate/unlock logic)
+  // price bar and hero card → jump to the Vault (reuses the tab's gate/unlock logic)
+  document.getElementById('vaultBar').addEventListener('click', ()=> document.querySelector('.tab[data-cat="vault"]').click());
   (function initVaultNudge(){
     const vn = document.getElementById('vaultNudge');
     if(!vn) return;
@@ -3551,6 +3580,8 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       if(typeof d.guideUrl === 'string' && d.guideUrl.trim()) guideUrl = d.guideUrl.trim();
       if(typeof d.guidePrice === 'string') guidePrice = d.guidePrice.trim();
       const prevExtra = vaultExtraSlots;
+      if(typeof d.vaultNextPrice === 'string') vaultNextPrice = d.vaultNextPrice;
+      syncVaultHype();
       if(typeof d.vaultExtraSlots === 'number' && d.vaultExtraSlots >= 0) vaultExtraSlots = Math.floor(d.vaultExtraSlots);
       applyVaultSupportLink();
       renderSupporters();
@@ -3627,6 +3658,33 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
 
   // ---------- vault (premium supporter gate) ----------
   const vaultModal = document.getElementById('vaultModal');
+  // The bar, the hero card and the popup. Every line comes from the real catalog: the count is
+  // the fits inside right now, and "land here first" shows only while some are tagged Early Access.
+  function syncVaultHype(){
+    const inside = fits.filter(f=> f.vault), open = vaultUnlocked && !isAdmin, rise = open ? '' : vaultNextPrice;
+    const has = tag => inside.some(f=> vaultHasTag(f, tag)), n = inside.length;
+    const bar = document.getElementById('vaultBar');
+    bar.hidden = !rise;
+    bar.innerHTML = `Vault price is going up to ${escapeHtml(rise)} soon. <b>Get in for ${VAULT_PRICE} →</b>`;
+    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new.'
+      : n >= 5 ? `${n} fits you can’t see anywhere else on the site.` : 'Early-access and premium fits you can’t see anywhere else on the site.';
+    document.getElementById('vcGo').textContent = open ? 'Open the Vault' : `Unlock for ${VAULT_PRICE}`;
+    document.getElementById('vaultPerks').innerHTML = [
+      n >= 5 ? `<b>${n} fits</b> hidden from the rest of the site` : 'Fits hidden from the rest of the site',
+      has('early') ? 'New drops land here first' : '',
+      'Every piece linked, ready to shop',
+      'One payment, no subscription'
+    ].filter(Boolean).map(t=> `<li>${t}</li>`).join('');
+    const note = document.getElementById('vaultRise');
+    note.hidden = !rise; note.textContent = `Going up to ${rise} soon`;
+    const covers = inside.map(f=> f.cover).filter(Boolean);
+    document.querySelectorAll('.vault-peek').forEach(el=>{
+      const want = covers.slice(0, +el.getAttribute('data-peek'));
+      if(el.getAttribute('data-shown') === want.join()) return;   // render() runs often: don't reload pictures
+      el.setAttribute('data-shown', want.join());
+      el.innerHTML = want.map(c=> `<span><img src="${escapeAttr(c)}" alt="" onerror="this.remove()"></span>`).join('');
+    });
+  }
   function applyVaultSupportLink(){
     const b = document.getElementById('vaultSupportBtn');
     if(b) b.href = supporterUrl || '#';
@@ -3683,13 +3741,16 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
       if(code === null) return;
       const extraIn = prompt('Locked vault slots in Men\'s/Women\'s: each tab always gets one per vault fit. How many EXTRA "Next drop" slots on top of that? (0–24)', String(vaultExtraSlots));
       if(extraIn === null) return;
+      const nextIn = prompt('Price the Vault is going up to, like $3.99. This shows the "price is going up soon" notice. Leave blank to hide it.', vaultNextPrice);
+      if(nextIn === null) return;
+      vaultNextPrice = nextIn.trim();
       const extraN = parseInt(extraIn, 10);
       supporterUrl = url.trim();
       vaultCode = code.trim();
       if(!isNaN(extraN)) vaultExtraSlots = Math.max(0, Math.min(24, extraN));
       applyVaultSupportLink();
       render();
-      try{ await setDoc(SETTINGS_DOC, { supporterUrl, vaultCode, vaultExtraSlots }, { merge:true }); vf.textContent = 'Vault Setup ✓'; }
+      try{ await setDoc(SETTINGS_DOC, { supporterUrl, vaultCode, vaultExtraSlots, vaultNextPrice }, { merge:true }); vf.textContent = 'Vault Setup ✓'; }
       catch(e){ alert('Could not save vault settings — try again.'); }
     });
   })();
