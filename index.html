@@ -3658,19 +3658,19 @@ try{ myUid = localStorage.getItem('mm-uid') || ''; if(!myUid){ myUid = 'u_' + Da
 
   // ---------- vault (premium supporter gate) ----------
   const vaultModal = document.getElementById('vaultModal');
-  // The bar, the hero card and the popup. Every line comes from the real catalog: the count is
-  // the fits inside right now, and "land here first" shows only while some are tagged Early Access.
+  // The bar, the hero card and the popup. No fit count, on purpose. The covers are real, and
+  // "land here first" shows only while some fits are tagged Early Access.
   function syncVaultHype(){
     const inside = fits.filter(f=> f.vault), open = vaultUnlocked && !isAdmin, rise = open ? '' : vaultNextPrice;
-    const has = tag => inside.some(f=> vaultHasTag(f, tag)), n = inside.length;
+    const has = tag => inside.some(f=> vaultHasTag(f, tag));
     const bar = document.getElementById('vaultBar');
     bar.hidden = !rise;
     bar.innerHTML = `Vault price is going up to ${escapeHtml(rise)} soon. <b>Get in for ${VAULT_PRICE} →</b>`;
     document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new.'
-      : n >= 5 ? `${n} fits you can’t see anywhere else on the site.` : 'Early-access and premium fits you can’t see anywhere else on the site.';
+      : 'Early-access and premium fits you can’t see anywhere else on the site.';
     document.getElementById('vcGo').textContent = open ? 'Open the Vault' : `Unlock for ${VAULT_PRICE}`;
     document.getElementById('vaultPerks').innerHTML = [
-      n >= 5 ? `<b>${n} fits</b> hidden from the rest of the site` : 'Fits hidden from the rest of the site',
+      '<b>Early-access and premium fits</b> hidden from the rest of the site',
       has('early') ? 'New drops land here first' : '',
       'Every piece linked, ready to shop',
       'One payment, no subscription'
