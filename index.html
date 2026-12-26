@@ -255,9 +255,26 @@
   .vault-modal-sub{font-family:var(--font-body);font-size:13.5px;line-height:1.55;color:var(--text-soft);margin:0 0 20px;}
   .vault-modal-sub .vault-price{color:#E3B871;font-weight:700;}
   .vault-modal-sub b{color:var(--text);font-weight:700;}
-  .vault-modal-box .vault-peek{justify-content:center;margin:0 0 16px;}
-  .vault-modal-box .vault-peek span{width:64px;height:90px;}
-  .vault-modal-box .vault-peek span+span{margin-left:7px;}
+  /* one real fit in full, the rest blurred beside it */
+  .vault-show{display:flex;justify-content:center;gap:8px;margin:0 0 16px;}
+  .vault-sample{position:relative;margin:0;width:168px;height:224px;flex:none;border-radius:12px;overflow:hidden;border:1px solid #E3B871;background:#1A1815;}
+  .vault-sample[hidden],.vault-code-row[hidden]{display:none;}
+  .vault-sample img{display:block;width:100%;height:100%;object-fit:cover;}
+  .vault-sample figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 10px;background:linear-gradient(transparent,rgba(6,6,5,.92) 55%);font-size:12px;line-height:1.35;color:#F5F3ED;text-align:left;}
+  .vault-sample figcaption b{display:block;color:#E3B871;}
+  .vault-modal-box .vault-peek{display:grid;grid-template-columns:repeat(2,64px);grid-auto-rows:108px;gap:8px;}
+  .vault-modal-box .vault-peek:empty{display:none;}
+  .vault-modal-box .vault-peek span{width:auto;height:auto;}
+  .vault-modal-box .vault-peek span+span{margin-left:0;}
+  .vault-modal-box .vault-support-btn{display:block;width:100%;padding:16px;font-size:14px;text-align:center;}
+  .vault-modal-box .vault-modal-sub{margin:8px 0 2px;font-size:12.5px;}
+  .vault-link.vault-link-quiet{color:var(--text-dim);text-shadow:none;font-size:12px;}
+  @media (max-width:640px){
+    .vault-modal-box{padding:24px 18px 18px;}
+    .vault-sample{width:144px;height:192px;}
+    .vault-modal-box .vault-peek{grid-auto-rows:92px;}
+    .vault-perks{font-size:13.5px;margin-bottom:14px;}
+  }
   .vault-perks{list-style:none;margin:0 auto 18px;padding:0;width:fit-content;max-width:100%;text-align:left;font-family:var(--font-body);font-size:14.5px;line-height:1.5;color:var(--text);}
   .vault-perks li{padding:3px 0 3px 24px;position:relative;}
   .vault-perks li::before{content:"✦";position:absolute;left:0;color:#E3B871;}
@@ -881,19 +898,22 @@
 <!-- Vault supporter gate modal -->
 <div class="modal-backdrop" id="vaultModal">
   <div class="modal-box vault-modal-box">
-    <h3 class="modal-title">✦ Unlock the Vault</h3>
-    <div class="vault-peek" data-peek="4" aria-hidden="true"></div>
+    <h3 class="modal-title">✦ Get every Vault fit</h3>
+    <div class="vault-show">
+      <figure class="vault-sample" id="vaultSample" hidden></figure>
+      <div class="vault-peek" data-peek="4" aria-hidden="true"></div>
+    </div>
     <ul class="vault-perks" id="vaultPerks"></ul>
-    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock for $1.99 →</a>
+    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock the Vault for $1.99</a>
     <p class="vault-rise" id="vaultRise" hidden></p>
-    <p class="vault-modal-sub" style="margin:4px 0 6px;">$1.99 or more. Your code comes right after. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
-    <button type="button" class="vault-link" id="vaultReqLink">Request a fit for free →</button>
-    <button type="button" class="vault-link" id="vaultHallLink" style="display:none;">See the Hall of Supporters →</button>
-    <div class="vault-code-row">
-      <input type="text" id="vaultCodeInput" aria-label="Vault code" placeholder="Already have a code? Enter it" autocomplete="off">
+    <p class="vault-modal-sub">Pay by card or Cash App, $1.99 or more. Your code shows right after. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
+    <button type="button" class="vault-link" id="vaultHaveCode" aria-expanded="false" aria-controls="vaultCodeRow">Already have a code?</button>
+    <div class="vault-code-row" id="vaultCodeRow" hidden>
+      <input type="text" id="vaultCodeInput" aria-label="Vault code" placeholder="Enter your code" autocomplete="off">
       <button class="btn btn-ghost" id="vaultCodeSubmit">Unlock</button>
     </div>
-    <div class="error-text" id="vaultCodeError" style="display:none;">That code isn't valid.</div>
+    <div class="error-text" id="vaultCodeError" role="alert" style="display:none;">That code isn't valid.</div>
+    <button type="button" class="vault-link vault-link-quiet" id="vaultHallLink" style="display:none;">See the Hall of Supporters</button>
     <button class="vault-modal-close" id="vaultModalClose" aria-label="Close">✕</button>
   </div>
 </div>
@@ -3283,14 +3303,27 @@ if(!myUid){
     document.getElementById('vaultPerks').innerHTML = [
       '<b>Early-access and premium fits</b> hidden from the rest of the site',
       has('early') ? 'New drops land here first' : '',
-      'Every piece linked, ready to shop',
-      'One payment, no subscription'
+      'Every piece linked, so you can copy the whole look',
+      'Pay once, no subscription. New Vault fits are included'
     ].filter(Boolean).map(t=> `<li>${t}</li>`).join('');
     const note = document.getElementById('vaultRise');
     note.hidden = !rise; note.textContent = `Going up to ${rise} soon`;
     const covers = inside.map(f=> f.cover).filter(Boolean);
+    // One fit shows in full so people can see what they're buying: the newest teased one in the
+    // section they're browsing. Fits kept off the public tabs never show here.
+    const shown = inside.filter(f=> f.teasePublic && f.cover);
+    const sample = shown.find(f=> catOf(f) === (activeCat === 'women' ? 'women' : 'men')) || shown[0];
+    const fig = document.getElementById('vaultSample');
+    fig.hidden = !sample;
+    if(sample && fig.getAttribute('data-shown') !== sample.id){
+      fig.setAttribute('data-shown', sample.id);
+      const n = (sample.items||[]).filter(it=> it.url).length;
+      fig.innerHTML = `<img src="${escapeAttr(sample.cover)}" alt="One of the outfits in the Vault">` +
+        `<figcaption><b>Inside the Vault</b>${n > 1 ? `All ${n} pieces linked` : 'Every piece linked'}</figcaption>`;
+      fig.querySelector('img').addEventListener('error', ()=>{ fig.hidden = true; });
+    }
     document.querySelectorAll('.vault-peek').forEach(el=>{
-      const want = covers.slice(0, +el.getAttribute('data-peek'));
+      const want = covers.filter(c=> !el.closest('#vaultModal') || !sample || c !== sample.cover).slice(0, +el.getAttribute('data-peek'));
       if(el.getAttribute('data-shown') === want.join()) return;   // render() runs often: don't reload pictures
       el.setAttribute('data-shown', want.join());
       el.innerHTML = want.map(c=> `<span><img src="${escapeAttr(c)}" alt="" onerror="this.remove()"></span>`).join('');
@@ -3300,10 +3333,19 @@ if(!myUid){
     const b = document.getElementById('vaultSupportBtn');
     if(b) b.href = supporterUrl || '#';
   }
+  function showCodeBox(on){
+    document.getElementById('vaultCodeRow').hidden = !on;
+    document.getElementById('vaultHaveCode').setAttribute('aria-expanded', String(on));
+  }
+  document.getElementById('vaultHaveCode').addEventListener('click', ()=>{
+    showCodeBox(document.getElementById('vaultCodeRow').hidden);
+    if(!document.getElementById('vaultCodeRow').hidden) document.getElementById('vaultCodeInput').focus();
+  });
   function openVaultGate(){
     document.getElementById('vaultCodeError').style.display = 'none';
     document.getElementById('vaultCodeInput').value = '';
     applyVaultSupportLink();
+    showCodeBox(false);
     const hallLink = document.getElementById('vaultHallLink');
     if(hallLink) hallLink.style.display = (topSupporters && topSupporters.filter(s=>s&&s.name).length) ? '' : 'none';
     vaultModal.classList.add('open');
@@ -3330,7 +3372,10 @@ if(!myUid){
   document.getElementById('vaultCodeInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') unlockVault(); });
   document.getElementById('vaultModalClose').addEventListener('click', ()=> vaultModal.classList.remove('open'));
   vaultModal.addEventListener('click', (e)=>{ if(e.target === vaultModal) vaultModal.classList.remove('open'); });
-  document.getElementById('vaultSupportBtn').addEventListener('click', ()=>{ if(!isAdmin) trackEvent('supporterClicks'); });
+  document.getElementById('vaultSupportBtn').addEventListener('click', ()=>{
+    if(!isAdmin) trackEvent('supporterClicks');
+    showCodeBox(true); // ready for the code when they come back from paying
+  });
   document.getElementById('vaultHallLink').addEventListener('click', ()=>{
     vaultModal.classList.remove('open');
     const el = document.getElementById('topSupporters');
@@ -3440,7 +3485,6 @@ if(!myUid){
     if(top) top.classList.remove('open');
     else if(detailOverlay.classList.contains('open')) closeDetail();
   });
-  document.getElementById('vaultReqLink').addEventListener('click', ()=>{ vaultModal.classList.remove('open'); openRequests(); });
   document.getElementById('reqModalClose').addEventListener('click', ()=> reqModal.classList.remove('open'));
   reqModal.addEventListener('click', e=>{ if(e.target===reqModal) reqModal.classList.remove('open'); });
 
