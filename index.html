@@ -199,8 +199,7 @@
   .corner-mark{position:fixed;bottom:22px;left:22px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--text-soft);z-index:40;pointer-events:none;mix-blend-mode:difference;}
   /* community section */
   .community{border-top:1px solid var(--line);margin-top:60px;padding:56px 28px 40px;}
-  .community-inner{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;max-width:1100px;}
-  .community-reviews-only{grid-template-columns:1fr;max-width:760px;}
+  .community-inner{max-width:560px;}
   /* compact email bar under hero */
   .email-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:0 28px 8px;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--surface) 0%,var(--bg-2) 100%);}
   .email-bar-text{display:flex;flex-direction:column;gap:3px;}
@@ -216,46 +215,8 @@
     .email-bar{flex-direction:column;align-items:stretch;gap:14px;}
     .email-bar-form{max-width:none;}
   }
-  @media (max-width:760px){.community-inner{grid-template-columns:1fr;gap:40px;}}
   .community-col .eyebrow{margin-bottom:20px;}
   .community-col{min-width:0;}
-  /* reviews header — ties the section directly to The Formula guidebook */
-  .reviews-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
-  .reviews-head-cover{width:46px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:0 0 auto;box-shadow:0 4px 14px rgba(0,0,0,.4);}
-  .reviews-head-txt{display:flex;flex-direction:column;gap:5px;min-width:0;}
-  .reviews-head-title{font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--text);line-height:1.25;}
-  .reviews-head-title b{color:#C9A15A;}
-  .reviews-agg{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11px;color:var(--text-soft);letter-spacing:.03em;}
-  .reviews-agg .agg-stars{position:relative;display:inline-block;font-size:12px;letter-spacing:.06em;line-height:1;white-space:nowrap;}
-  .reviews-agg .agg-stars .s-bg{color:rgba(201,161,90,.26);}
-  .reviews-agg .agg-stars .s-fg{position:absolute;left:0;top:0;overflow:hidden;color:#C9A15A;white-space:nowrap;}
-  .reviews-agg .agg-score{color:var(--text);font-weight:700;}
-  .reviews-nav{display:flex;gap:8px;margin-left:auto;flex:0 0 auto;align-self:flex-start;}
-  .rev-arrow{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg-2);color:var(--text);border-radius:100px;cursor:pointer;font-size:18px;line-height:1;padding:0 0 2px;transition:border-color .15s,color .15s,background .15s,opacity .15s;}
-  .rev-arrow:hover{border-color:var(--text-soft);background:var(--surface);}
-  .rev-arrow:disabled{opacity:.28;cursor:default;border-color:var(--line);background:var(--bg-2);}
-  /* horizontal swipe carousel — easier to scroll, mobile-native */
-  .reviews-list{display:flex;flex-direction:row;gap:12px;margin-bottom:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
-  .reviews-list::-webkit-scrollbar{height:6px;}
-  .reviews-list::-webkit-scrollbar-track{background:transparent;}
-  .reviews-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:100px;}
-  .review-item{flex:0 0 auto;width:clamp(240px,80%,290px);scroll-snap-align:start;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:16px 17px;background:linear-gradient(180deg,var(--surface) 0%,var(--bg-2) 100%);}
-  .review-stars{font-size:14px;letter-spacing:.12em;margin-bottom:10px;line-height:1;}
-  .review-stars .rs-on{color:#C9A15A;}
-  .review-stars .rs-off{color:rgba(201,161,90,.26);}
-  .review-item .r-text{font-size:15px;line-height:1.55;color:var(--text);flex:1;margin-bottom:14px;}
-  .review-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line-soft);}
-  .review-item .r-name{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-soft);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-  .review-badge{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:#C9A15A;background:rgba(201,161,90,.09);border:1px solid rgba(201,161,90,.28);border-radius:100px;padding:4px 8px 4px 5px;}
-  .review-badge img{width:13px;height:13px;object-fit:cover;border-radius:3px;}
-  .reviews-scrollhint{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin:0 0 22px;}
-  .review-empty{font-size:13px;color:var(--text-dim);line-height:1.6;}
-  /* star rating picker for the review form */
-  .star-input{display:flex;align-items:center;gap:4px;margin-bottom:12px;}
-  .star-input .si-label{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-right:8px;}
-  .star-input .si-star{font-size:22px;line-height:1;color:rgba(201,161,90,.28);cursor:pointer;transition:color .1s,transform .1s;-webkit-tap-highlight-color:transparent;}
-  .star-input .si-star:hover{transform:scale(1.12);}
-  .star-input .si-star.on{color:#C9A15A;}
   /* owner price-visibility toggle — hides prices site-wide, data is untouched */
   body.hide-prices .item-price{display:none !important;}
   body.hide-prices .fit-total-row{display:none !important;}
@@ -372,17 +333,16 @@
   .vault-support-btn{display:inline-block;background:linear-gradient(180deg,#E3B871,#C9A15A) !important;color:#0C0C0B !important;border:none !important;font-weight:700;animation:pt-glow-vault 2.4s ease-in-out infinite;}
   @keyframes pt-glow-vault{0%,100%{box-shadow:0 0 10px rgba(201,161,90,.3);}50%{box-shadow:0 0 22px rgba(201,161,90,.6);}}
   @media (prefers-reduced-motion:reduce){ .vault-support-btn{animation:none;} }
-  .vault-reviews-link{display:block;width:100%;margin-top:12px;background:none;border:none;font-family:var(--font-body);font-size:12.5px;color:#F5F3ED;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(245,243,237,.5);text-shadow:0 0 10px rgba(255,255,255,.35);transition:color .15s, text-shadow .15s;}
-  .vault-reviews-link:hover{color:#E3B871;text-decoration-color:rgba(227,184,113,.6);text-shadow:0 0 14px rgba(227,184,113,.55);}
+  .vault-link{display:block;width:100%;margin-top:12px;background:none;border:none;font-family:var(--font-body);font-size:12.5px;color:#F5F3ED;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(245,243,237,.5);text-shadow:0 0 10px rgba(255,255,255,.35);transition:color .15s, text-shadow .15s;}
+  .vault-link:hover{color:#E3B871;text-decoration-color:rgba(227,184,113,.6);text-shadow:0 0 14px rgba(227,184,113,.55);}
   .vault-code-row{display:flex;gap:8px;margin-top:18px;}
   .vault-code-row input{flex:1;padding:11px 12px;border:1px solid var(--line);background:var(--bg-2);font-family:var(--font-body);font-size:14px;color:var(--text);border-radius:8px;}
   .vault-code-row .btn{flex:0 0 auto;}
   .vault-modal-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text-dim);font-size:16px;cursor:pointer;line-height:1;}
   .vault-modal-close:hover{color:var(--text);}
-  .review-form input, .review-form textarea, .email-form input{width:100%;padding:11px 12px;border:1px solid var(--line);background:var(--bg-2);font-family:var(--font-body);font-size:14px;color:var(--text);border-radius:8px;margin-bottom:10px;transition:border-color .15s, box-shadow .15s;}
-  .review-form textarea{resize:vertical;line-height:1.5;}
-  .review-form input::placeholder, .review-form textarea::placeholder, .email-form input::placeholder{color:var(--text-dim);}
-  .review-form input:focus, .review-form textarea:focus, .email-form input:focus{outline:none;border-color:var(--text-soft);box-shadow:0 0 0 3px rgba(245,243,237,.06);}
+  .email-form input{width:100%;padding:11px 12px;border:1px solid var(--line);background:var(--bg-2);font-family:var(--font-body);font-size:14px;color:var(--text);border-radius:8px;margin-bottom:10px;transition:border-color .15s, box-shadow .15s;}
+  .email-form input::placeholder{color:var(--text-dim);}
+  .email-form input:focus{outline:none;border-color:var(--text-soft);box-shadow:0 0 0 3px rgba(245,243,237,.06);}
   .community-blurb{font-size:14px;color:var(--text-soft);line-height:1.6;margin:0 0 18px;}
   .email-form{display:flex;gap:10px;align-items:stretch;}
   .email-form input{margin-bottom:0;flex:1;}
@@ -726,7 +686,6 @@
   @keyframes dice-spin{to{transform:rotate(360deg);}}
   .roulette-row{display:flex;align-items:center;gap:14px;padding:0 28px 8px;flex-wrap:wrap;}
 
-  /* ---- Fit rating (upvote only) ---- */
   /* ---- Wishlist heart ---- */
   .fit-heart{position:absolute;bottom:10px;right:10px;z-index:3;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(12,12,11,.7);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:50%;font-size:14px;opacity:0;transform:translateY(6px);transition:opacity .25s, transform .25s, background .15s;color:#fff;}
   .fit-card:hover .fit-heart{opacity:1;transform:translateY(0);}
@@ -756,7 +715,6 @@
   <div class="topbar">
     <div class="wordmark">MAXEDMETHOD</div>
     <div class="topbar-nav">
-      <button class="nav-link" data-scrollto="reviewsAnchor">Reviews</button>
       <button class="nav-link" data-scrollto="updatesAnchor">Updates</button>
       <button class="nav-link" data-open-requests>Requests</button>
     </div>
@@ -847,38 +805,9 @@
     </div>
   </section>
 
-  <!-- Community footer: reviews + email signup -->
+  <!-- Community footer: email signup -->
   <div class="community">
     <div class="community-inner">
-      <div class="community-col" id="reviewsAnchor">
-        <div class="reviews-head">
-          <div class="reviews-head-txt">
-            <div class="reviews-head-title">Reviews and Questions</div>
-            <div class="reviews-agg" id="reviewsAgg"></div>
-          </div>
-          <div class="reviews-nav">
-            <button class="rev-arrow" id="revPrev" type="button" aria-label="Previous reviews">&lsaquo;</button>
-            <button class="rev-arrow" id="revNext" type="button" aria-label="Next reviews">&rsaquo;</button>
-          </div>
-        </div>
-        <div id="reviewsList" class="reviews-list" tabindex="0" role="region" aria-label="Reviews"><div class="hint">Loading…</div></div>
-        <div class="reviews-scrollhint" id="reviewsScrollHint">swipe for more →</div>
-        <div class="review-form">
-          <input type="text" id="reviewName" placeholder="Name (optional)" aria-label="Name (optional)" maxlength="40">
-          <div class="star-input" id="starInput" role="radiogroup" aria-label="Your rating">
-            <span class="si-label">Rating</span>
-            <span class="si-star" data-v="1" role="radio" tabindex="-1" aria-checked="false" aria-label="1 star">★</span>
-            <span class="si-star" data-v="2" role="radio" tabindex="-1" aria-checked="false" aria-label="2 stars">★</span>
-            <span class="si-star" data-v="3" role="radio" tabindex="-1" aria-checked="false" aria-label="3 stars">★</span>
-            <span class="si-star" data-v="4" role="radio" tabindex="-1" aria-checked="false" aria-label="4 stars">★</span>
-            <span class="si-star" data-v="5" role="radio" tabindex="0" aria-checked="true" aria-label="5 stars">★</span>
-          </div>
-          <textarea id="reviewText" placeholder="Leave a review or ask a question…" aria-label="Your review or question" rows="3" maxlength="500"></textarea>
-          <p class="form-note">We read these before they go up. Only review what you’ve really tried, and leave out private info. <a href="legal.html#privacy">Privacy</a></p>
-          <div class="error-text" id="reviewError" style="display:none;"></div>
-          <button class="btn btn-primary" id="reviewSubmit">Post</button>
-        </div>
-      </div>
       <div class="community-col" id="updatesAnchor">
         <div class="eyebrow">Get Updates</div>
         <p class="community-blurb">Drop your email to hear when new fits and drops go live. No spam.</p>
@@ -953,9 +882,8 @@
     <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock for $1.99 →</a>
     <p class="vault-rise" id="vaultRise" hidden></p>
     <p class="vault-modal-sub" style="margin:4px 0 6px;">$1.99 or more. Your code comes right after. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
-    <button type="button" class="vault-reviews-link" id="vaultReviewsLink" style="display:none;">Read the reviews →</button>
-    <button type="button" class="vault-reviews-link" id="vaultReqLink">Request a fit for free →</button>
-    <button type="button" class="vault-reviews-link" id="vaultHallLink" style="display:none;">See the Hall of Supporters →</button>
+    <button type="button" class="vault-link" id="vaultReqLink">Request a fit for free →</button>
+    <button type="button" class="vault-link" id="vaultHallLink" style="display:none;">See the Hall of Supporters →</button>
     <div class="vault-code-row">
       <input type="text" id="vaultCodeInput" aria-label="Vault code" placeholder="Already have a code? Enter it" autocomplete="off">
       <button class="btn btn-ghost" id="vaultCodeSubmit">Unlock</button>
@@ -1151,7 +1079,6 @@ const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 const CATALOG_DOC = doc(db, "maxedmethod", "catalog");
 const ANALYTICS_DOC = doc(db, "maxedmethod", "analytics");
-const REVIEWS_DOC = doc(db, "maxedmethod", "reviews");
 const SUBSCRIBERS_DOC = doc(db, "maxedmethod", "subscribers");
 const SETTINGS_DOC = doc(db, "maxedmethod", "settings");
 const REQUESTS_DOC = doc(db, "maxedmethod", "requests");
@@ -2651,10 +2578,8 @@ if(!myUid){
 
       ${tableHtml}
       <p class="analytics-note">Visits, "scrolled to fits", "opened a fit", and bounce each count once per browser session. Opens &amp; shop clicks count every tap. Your own admin activity isn't counted.</p>
-      <div class="admin-section" id="reviewsAdmin"><div class="section-head">Reviews & Questions</div><div id="reviewsAdminBody"><div class="hint">Loading…</div></div></div>
       <div class="admin-section" id="subsAdmin"><div class="section-head">Email Subscribers <span id="subCount"></span></div><div id="subsAdminBody"><div class="hint">Loading…</div></div></div>
     `;
-    loadReviewsAdmin();
     loadSubsAdmin();
 
     // --- diagnostics: prove whether Firestore is accepting writes from this browser ---
@@ -2676,45 +2601,6 @@ if(!myUid){
       out.textContent = 'This device now counts in analytics (until you unlock Owner mode again, which re-flags it).';
     });
   });
-
-  // ----- admin: reviews moderation -----
-  async function loadReviewsAdmin(){
-    const el = document.getElementById('reviewsAdminBody');
-    if(!el) return;
-    let data = {};
-    try{ const snap = await getDoc(REVIEWS_DOC); data = snap.exists()?snap.data():{}; }
-    catch(e){ el.innerHTML = '<p class="hint">Could not load.</p>'; return; }
-    const all = (data.reviews || []).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
-    if(all.length === 0){ el.innerHTML = '<p class="hint">No submissions yet.</p>'; return; }
-    el.innerHTML = all.map(r=>`
-      <div class="mod-item ${r.approved?'is-approved':''}">
-        <div class="mod-meta">${escapeHtml(r.name||'Anonymous')} · ${r.approved?'<span class="tag-live">LIVE</span>':'<span class="tag-pending">PENDING</span>'}</div>
-        <div class="mod-text">${escapeHtml(r.text)}</div>
-        <div class="mod-actions">
-          ${r.approved
-            ? `<button class="mini-btn" data-unapprove="${r.id}">Hide</button>`
-            : `<button class="mini-btn mini-approve" data-approve="${r.id}">Approve</button>`}
-          <button class="mini-btn mini-del" data-delreview="${r.id}">Delete</button>
-        </div>
-      </div>
-    `).join('');
-    // wire actions
-    el.querySelectorAll('[data-approve]').forEach(b=>b.addEventListener('click',()=>moderateReview(b.getAttribute('data-approve'),'approve')));
-    el.querySelectorAll('[data-unapprove]').forEach(b=>b.addEventListener('click',()=>moderateReview(b.getAttribute('data-unapprove'),'unapprove')));
-    el.querySelectorAll('[data-delreview]').forEach(b=>b.addEventListener('click',()=>moderateReview(b.getAttribute('data-delreview'),'delete')));
-  }
-  async function moderateReview(id, action){
-    let data = {};
-    try{ const snap = await getDoc(REVIEWS_DOC); data = snap.exists()?snap.data():{}; }catch(e){ return; }
-    let reviews = data.reviews || [];
-    if(action === 'delete'){ reviews = reviews.filter(r=>r.id!==id); }
-    else { reviews = reviews.map(r=> r.id===id ? {...r, approved: action==='approve'} : r); }
-    try{
-      await setDoc(REVIEWS_DOC, { reviews }, { merge:true });
-      loadReviewsAdmin();
-      loadPublicReviews(); // refresh public list live
-    }catch(e){ alertBox('Could not update review.'); }
-  }
 
   // ----- admin: subscribers -----
   async function loadSubsAdmin(){
@@ -2967,160 +2853,6 @@ if(!myUid){
   document.querySelectorAll('.squad-slot').forEach(slot=>{
     slot.style.cursor = 'pointer';
     slot.addEventListener('click', ()=> goToCategory(slot.getAttribute('data-cat')));
-  });
-
-  // ---------- reviews (public display + submission) ----------
-  // Only real reviews, approved by the owner. The rating is their average.
-
-  async function loadPublicReviews(){
-    const listEl = document.getElementById('reviewsList');
-    let data = {};
-    try{
-      const snap = await getDoc(REVIEWS_DOC);
-      data = snap.exists() ? snap.data() : {};
-    }catch(e){
-      data = {};
-    }
-    const all = data.reviews || [];
-    const approved = all.filter(r=>r.approved);
-    const combined = approved.slice();
-    combined.sort((a,b)=> (b.ts||0) - (a.ts||0));
-    const starRow = (n)=>{
-      const v = Math.max(0, Math.min(5, Math.round(n||5)));
-      return `<span class="rs-on">${'★'.repeat(v)}</span><span class="rs-off">${'★'.repeat(5-v)}</span>`;
-    };
-    const cardHTML = (r)=>{
-      const s = (typeof r.stars === 'number') ? r.stars : 5;
-      return `
-      <div class="review-item">
-        <div class="review-stars" role="img" aria-label="${Math.round(s)} out of 5 stars">${starRow(s)}</div>
-        <div class="r-text">${escapeHtml(r.text)}</div>
-        <div class="review-foot">
-          <span class="r-name">${escapeHtml(r.name || 'Anonymous')}</span>
-        </div>
-      </div>`;
-    };
-    // ---- lazy render: only build a chunk of cards up front, append more as the
-    // ---- user scrolls near the end, so a long list never hits the DOM at once.
-    const CHUNK = 60;
-    let rendered = 0;
-    const renderMore = ()=>{
-      if(rendered >= combined.length) return;
-      const next = combined.slice(rendered, rendered + CHUNK).map(cardHTML).join('');
-      listEl.insertAdjacentHTML('beforeend', next);
-      rendered += CHUNK;
-      if(window.__updateReviewArrows) window.__updateReviewArrows();
-    };
-    listEl.innerHTML = '';
-    rendered = 0;
-    renderMore();
-    // append the next chunk when the horizontal scroll gets within ~3 screens of the end.
-    // Replace any prior handler so re-loading reviews never stacks listeners (= no dupes).
-    if(listEl.__lazyHandler) listEl.removeEventListener('scroll', listEl.__lazyHandler);
-    listEl.__lazyHandler = ()=>{
-      if(listEl.scrollLeft + listEl.clientWidth * 3 >= listEl.scrollWidth) renderMore();
-    };
-    listEl.addEventListener('scroll', listEl.__lazyHandler, { passive:true });
-    if(!combined.length) listEl.innerHTML = '<div class="hint">No reviews yet. Used a fit or the Vault? Be the first to post one.</div>';
-    // aggregate line — the average of the reviews that carry a rating
-    const aggEl = document.getElementById('reviewsAgg');
-    const rated = combined.filter(r=> typeof r.stars === 'number');
-    document.getElementById('vaultReviewsLink').style.display = combined.length ? '' : 'none';
-    if(aggEl){
-      const n = combined.length, avg = rated.length ? rated.reduce((t,r)=> t + r.stars, 0) / rated.length : 0;
-      aggEl.innerHTML = !rated.length ? '' :
-        `<span class="agg-stars" role="img" aria-label="${avg.toFixed(1)} out of 5 stars">`+
-          `<span class="s-bg">★★★★★</span>`+
-          `<span class="s-fg" style="width:${(avg*20).toFixed(0)}%;">★★★★★</span>`+
-        `</span>`+
-        `<span class="agg-score">${avg.toFixed(1)}</span><span>·</span><span>${n} review${n===1?'':'s'}</span>`;
-    }
-    // hide the swipe hint if it all fits without scrolling
-    const hint = document.getElementById('reviewsScrollHint');
-    if(hint){ hint.style.display = (listEl.scrollWidth > listEl.clientWidth + 8) ? '' : 'none'; }
-    // refresh arrow nav (enabled/disabled + visibility) now that content changed
-    if(window.__updateReviewArrows) window.__updateReviewArrows();
-  }
-
-  // arrow-button nav for the review carousel — scrolls one card per tap,
-  // disables at the ends, hides entirely if nothing overflows.
-  function initReviewNav(){
-    const listEl = document.getElementById('reviewsList');
-    const prev = document.getElementById('revPrev');
-    const next = document.getElementById('revNext');
-    if(!listEl || !prev || !next) return;
-    const step = ()=>{
-      const card = listEl.querySelector('.review-item');
-      return card ? card.getBoundingClientRect().width + 12 : listEl.clientWidth * 0.85;
-    };
-    const update = ()=>{
-      const overflow = listEl.scrollWidth > listEl.clientWidth + 8;
-      const max = listEl.scrollWidth - listEl.clientWidth - 2;
-      [prev,next].forEach(b=> b.style.display = overflow ? '' : 'none');
-      prev.disabled = listEl.scrollLeft <= 2;
-      next.disabled = listEl.scrollLeft >= max;
-    };
-    prev.addEventListener('click', ()=> listEl.scrollBy({ left:-step(), behavior:'smooth' }));
-    next.addEventListener('click', ()=> listEl.scrollBy({ left: step(), behavior:'smooth' }));
-    listEl.addEventListener('scroll', update, { passive:true });
-    window.addEventListener('resize', update);
-    window.__updateReviewArrows = update;
-    update();
-  }
-
-  // star-rating picker for the review form
-  let reviewStars = 5;
-  (function initStarInput(){
-    const wrap = document.getElementById('starInput');
-    if(!wrap) return;
-    const stars = Array.from(wrap.querySelectorAll('.si-star'));
-    const pick = (v)=>{
-      reviewStars = v; paint(v);
-      stars.forEach((s,k)=>{ s.setAttribute('aria-checked', k === v-1); s.tabIndex = k === v-1 ? 0 : -1; });
-    };
-    const paint = (v)=> stars.forEach(s=> s.classList.toggle('on', Number(s.dataset.v) <= v));
-    stars.forEach(s=>{
-      const v = Number(s.dataset.v);
-      s.addEventListener('mouseenter', ()=> paint(v));
-      s.addEventListener('click', ()=> pick(v));
-      s.addEventListener('keydown', e=>{
-        const to = {ArrowRight:v+1, ArrowUp:v+1, ArrowLeft:v-1, ArrowDown:v-1, ' ':v, Enter:v}[e.key];
-        if(to === undefined) return;
-        e.preventDefault(); pick(Math.max(1, Math.min(5, to))); stars[reviewStars-1].focus();
-      });
-    });
-    wrap.addEventListener('mouseleave', ()=> paint(reviewStars));
-    paint(reviewStars); // default 5
-    window.__resetReviewStars = ()=> pick(5);
-  })();
-
-  document.getElementById('reviewSubmit').addEventListener('click', async ()=>{
-    const nameEl = document.getElementById('reviewName');
-    const textEl = document.getElementById('reviewText');
-    const errEl = document.getElementById('reviewError');
-    const text = textEl.value.trim();
-    if(!text){ errEl.textContent = 'Write something first.'; errEl.style.display='block'; return; }
-    errEl.style.display = 'none';
-    const review = {
-      id: uid(),
-      name: nameEl.value.trim().slice(0,40),
-      text: text.slice(0,500),
-      stars: reviewStars,
-      approved: false,
-      ts: Date.now()
-    };
-    const btn = document.getElementById('reviewSubmit');
-    btn.textContent = 'Posting…'; btn.disabled = true;
-    try{
-      await setDoc(REVIEWS_DOC, { reviews: arrayUnion(review) }, { merge:true });
-      nameEl.value = ''; textEl.value = '';
-      if(window.__resetReviewStars) window.__resetReviewStars();
-      btn.textContent = 'Posted — thank you!';
-      setTimeout(()=>{ btn.textContent = 'Post'; btn.disabled = false; }, 2500);
-    }catch(e){
-      errEl.textContent = 'Could not post — try again.'; errEl.style.display='block';
-      btn.textContent = 'Post'; btn.disabled = false;
-    }
   });
 
   // ---------- email subscription ----------
@@ -3498,11 +3230,6 @@ if(!myUid){
   document.getElementById('vaultModalClose').addEventListener('click', ()=> vaultModal.classList.remove('open'));
   vaultModal.addEventListener('click', (e)=>{ if(e.target === vaultModal) vaultModal.classList.remove('open'); });
   document.getElementById('vaultSupportBtn').addEventListener('click', ()=>{ if(!isAdmin) trackEvent('supporterClicks'); });
-  document.getElementById('vaultReviewsLink').addEventListener('click', ()=>{
-    vaultModal.classList.remove('open');
-    const r = document.getElementById('reviewsAnchor');
-    if(r) r.scrollIntoView({ behavior:'smooth', block:'start' });
-  });
   document.getElementById('vaultHallLink').addEventListener('click', ()=>{
     vaultModal.classList.remove('open');
     const el = document.getElementById('topSupporters');
@@ -3686,8 +3413,6 @@ if(!myUid){
 
   // ---------- intro / boot ----------
   trackVisit();
-  loadPublicReviews();
-  initReviewNav();
   if(!isAdmin) initScrollTracking();
   (async ()=>{
     try{
