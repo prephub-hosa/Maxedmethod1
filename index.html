@@ -523,6 +523,11 @@
   .ft-value{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.01em;line-height:1;}
   .ft-value-sub{font-family:var(--font-body);font-size:14px;color:var(--text-soft);}
   .ft-note{font-family:var(--font-body);font-size:12px;color:var(--text-dim);margin-top:10px;line-height:1.5;}
+  .qa-fit{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.7;color:var(--text-soft);}
+  .qa-fit strong{color:var(--text);} .qa-fit .qa-l{display:inline-block;width:86px;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:var(--text-dim);}
+  .qa-warn{color:#E3B871;}
+  .app-tip{border:1px solid rgba(201,161,90,.4);background:rgba(201,161,90,.08);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13px;line-height:1.55;color:var(--text-soft);}
+  .app-tip b{color:var(--text);}
   .fit-total-preview{font-family:var(--font-mono);font-size:11px;padding:10px 12px;border-radius:8px;margin:10px 0;border:1px solid var(--line);line-height:1.7;}
   .fit-total-preview.dim{color:var(--text-dim);background:var(--bg-2);}
   .fit-total-preview.partial{color:#C9A15A;background:rgba(201,161,90,.08);border-color:rgba(201,161,90,.3);}
@@ -826,7 +831,7 @@
 </div>
 
 <button class="fab" id="adminFab">Owner</button>
-<button class="fab" id="bulkFab" style="display:none;right:22px;bottom:60px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Bulk Import</button>
+<button class="fab" id="bulkFab" style="display:none;right:22px;bottom:60px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Quick Add</button>
 <button class="fab" id="analyticsFab" style="display:none;right:22px;bottom:104px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Analytics</button>
 <button class="fab" id="priceFab" style="display:none;right:22px;bottom:148px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Prices: On</button>
 <button class="fab" id="vaultFab" style="display:none;right:22px;bottom:192px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Vault Setup</button>
@@ -962,26 +967,23 @@
   </div>
 </div>
 
-<!-- Bulk import modal -->
+<!-- Quick add: paste fits in any format -->
 <div class="modal-backdrop" id="bulkModal">
   <div class="modal-box wide">
-    <h3 class="modal-title">Bulk import fits</h3>
-    <p class="hint" style="margin-bottom:14px;">Paste a block of fits below. Start each fit with <b>#</b> then its name. Each item is one line: <b>LABEL | name | link</b>. Covers stay blank — add thumbnails after via each fit's edit button.</p>
+    <h3 class="modal-title">Quick add</h3>
+    <p class="hint" style="margin-bottom:14px;">Paste each piece with its affiliate link, in any order. Add the photo link too. Leave an empty line between fits. A piece you’ve used before only needs its name.</p>
     <div class="field">
-      <textarea id="bulkInput" rows="12" placeholder="# Dark Aura
-OUTER | Oversized Wool Overshirt | https://...
-TOP | Boxy Tee | https://...
-BOTTOM | Baggy Denim | https://...
-SHOES | NB 550 | https://...
-
-# Soft Neutral
-OUTER | Cream Cardigan | https://..."></textarea>
+      <textarea id="bulkInput" rows="11" aria-label="Paste your fits" placeholder="https://i.imgur.com/photo.jpg
+White Bomber https://amzn.to/...
+Baggy Blue Jeans https://amzn.to/...
+Nike Court Vision https://amzn.to/...
+Cuban Chain"></textarea>
     </div>
-    <div class="error-text" id="bulkError" style="display:none;"></div>
-    <div id="bulkPreview" class="hint" style="display:none;"></div>
+    <div class="error-text" id="bulkError" role="alert" style="display:none;"></div>
+    <div id="bulkPreview" aria-live="polite"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="bulkCancel">Cancel</button>
-      <button class="btn btn-primary" id="bulkImport">Import fits</button>
+      <button class="btn btn-primary" id="bulkImport" disabled>Add fit</button>
     </div>
   </div>
 </div>
@@ -1047,6 +1049,7 @@ OUTER | Cream Cardigan | https://..."></textarea>
       <input type="text" id="fitPhotoInput" placeholder="https://... (leave blank to reuse cover image)">
       <div class="error-text" id="fitPhotoWarning" style="display:none;"></div>
     </div>
+    <datalist id="pieceNames"></datalist>
     <div id="itemsEditArea"></div>
     <div id="fitTotalPreview" class="fit-total-preview dim">Add prices to see the fit total</div>
     <button class="add-item-btn" id="addItemBtn">+ Add item</button>
@@ -1278,7 +1281,8 @@ if(!myUid){
       await setDoc(ANALYTICS_DOC, {
         visits: increment(1),
         visitsMobile: increment(isMobile ? 1 : 0),
-        visitsDesktop: increment(isMobile ? 0 : 1)
+        visitsDesktop: increment(isMobile ? 0 : 1),
+        visitsInApp: increment(IN_APP ? 1 : 0) // TikTok's or Instagram's own browser
       }, { merge:true });
     }catch(e){ /* analytics never blocks the site */ }
   }
@@ -1856,6 +1860,7 @@ if(!myUid){
     setTimeout(hidePairBanner, 2200);
   }
 
+  const IN_APP = /musical_ly|BytedanceWebview|TikTok|trill/i.test(navigator.userAgent) ? 'TikTok' : /Instagram/i.test(navigator.userAgent) ? 'Instagram' : '';
   function openDetail(fit){
     const photo = document.getElementById('detailImg');
     photo.src = fit.photo || fit.cover; photo.alt = 'Outfit photo: ' + (fit.title || 'untitled fit');
@@ -1867,6 +1872,13 @@ if(!myUid){
     const list = document.getElementById('itemList');
     list.innerHTML = '';
 
+    // These apps open links in their own browser, where people usually aren't signed in to Amazon.
+    if(IN_APP){
+      const tip = document.createElement('div');
+      tip.className = 'app-tip';
+      tip.innerHTML = '<b>Want to buy something?</b> You’re probably not signed in to Amazon inside ' + IN_APP + '. Tap the menu in the corner and choose <b>Open in browser</b> first.';
+      list.appendChild(tip);
+    }
     // "Shop the whole fit" — at the TOP.
     // Desktop: try to open every tab at once (one tab is never blocked; extras usually need
     // a one-time "allow pop-ups", which desktop browsers make easy).
@@ -2186,7 +2198,7 @@ if(!myUid){
     if(document.getElementById('fitTagPremium').classList.contains('active')) t.push('premium');
     return t;
   }
-  function openFitForm(id){
+  function openFitForm(id, draft){
     editingId = id;
     document.getElementById('fitFormError').style.display = 'none';
     if(id){
@@ -2212,7 +2224,14 @@ if(!myUid){
       setFitVaultTags(['premium']);
       setFitTease(false);
       itemDraft = [ { id: uid(), label:'OUTER', name:'', price:'', url:'' } ];
+      if(draft){
+        document.getElementById('fitTitleInput').value = draft.title;
+        document.getElementById('fitCoverInput').value = draft.cover;
+        setFitCatToggle(draft.cat);
+        itemDraft = draft.items;
+      }
     }
+    document.getElementById('pieceNames').innerHTML = [...pastPieces().values()].map(it=>`<option value="${escapeAttr(it.name)}">`).join('');
     renderItemDraft();
     fitFormModal.classList.add('open');
   }
@@ -2274,7 +2293,7 @@ if(!myUid){
         </div>
         <div class="field">
           <label>Item name</label>
-          <input type="text" data-field="name" data-idx="${idx}" value="${escapeAttr(item.name||'')}" placeholder="Oversized Knit Cardigan">
+          <input type="text" data-field="name" data-idx="${idx}" value="${escapeAttr(item.name||'')}" list="pieceNames" placeholder="Type one you’ve used, or a new one">
         </div>
         <div class="field">
           <label>Price ($)</label>
@@ -2293,6 +2312,13 @@ if(!myUid){
         const field = e.target.getAttribute('data-field');
         itemDraft[idx][field] = e.target.value;
         if(field === 'price' || field === 'name') updateDraftTotal(); // live total as you type
+      });
+      // picking a piece used before fills in its link and label
+      if(el.getAttribute('data-field') === 'name') el.addEventListener('change', ()=>{
+        const it = itemDraft[+el.getAttribute('data-idx')], old = pastPieces().get(it.name.trim().toLowerCase());
+        if(!old || it.url.trim()) return;
+        Object.assign(it, { label: old.label, price: it.price || old.price || '', url: old.url });
+        renderItemDraft();
       });
     });
     area.querySelectorAll('.remove-item').forEach(btn=>{
@@ -2536,6 +2562,7 @@ if(!myUid){
         <table class="stat-table">
           <tbody>
             <tr><td>Mobile vs Desktop visits</td><td class="num">${visitsMobile} / ${visitsDesktop}</td></tr>
+            <tr><td>Visits inside TikTok or Instagram</td><td class="num">${data.visitsInApp || 0}</td></tr>
             <tr><td>Men's tab views</td><td class="num">${tabMenViews}</td></tr>
             <tr><td>Women's tab views</td><td class="num">${tabWomenViews}</td></tr>
             <tr><td>"Shop the whole fit" clicks</td><td class="num">${shopAllClicks}</td></tr>
@@ -2639,83 +2666,157 @@ if(!myUid){
   const bulkModal = document.getElementById('bulkModal');
   document.getElementById('bulkFab').addEventListener('click', ()=>{
     document.getElementById('bulkInput').value = '';
-    document.getElementById('bulkError').style.display = 'none';
-    document.getElementById('bulkPreview').style.display = 'none';
-    const catName = activeCat === 'women' ? "Women's" : "Men's";
-    bulkModal.querySelector('.modal-title').textContent = `Bulk import — ${catName}`;
+    readQuickAdd();
     bulkModal.classList.add('open');
+    document.getElementById('bulkInput').focus();
   });
   document.getElementById('bulkCancel').addEventListener('click', ()=> bulkModal.classList.remove('open'));
+  document.getElementById('bulkInput').addEventListener('input', readQuickAdd);
 
-  function parseBulk(text){
-    const lines = text.split('\n');
-    const parsed = [];
-    let current = null;
-    const errors = [];
-    lines.forEach((raw, i)=>{
-      const line = raw.trim();
-      if(!line) return;
-      if(line.startsWith('#')){
-        const title = line.slice(1).trim();
-        if(!title){ errors.push(`Line ${i+1}: fit title after # is empty.`); return; }
-        current = { id: uid(), cat: (activeCat === 'guide' ? 'men' : activeCat), created: Date.now() + parsed.length, title, cover:'', photo:'', items:[] };
-        parsed.push(current);
-      } else {
-        if(!current){ errors.push(`Line ${i+1}: item "${line}" has no fit above it (start a fit with # first).`); return; }
-        const parts = line.split('|').map(p=>p.trim());
-        if(parts.length < 3){ errors.push(`Line ${i+1}: needs 3 parts separated by | (LABEL | name | link).`); return; }
-        // format: LABEL | name | link  (also tolerates old LABEL | name | price | link)
-        const label = parts[0];
-        const name = parts[1];
-        const url = parts[parts.length - 1]; // link is always last
-        if(!name || !url){ errors.push(`Line ${i+1}: name and link are required.`); return; }
-        if(!/^https?:\/\//i.test(url)){ errors.push(`Line ${i+1}: last part must be a link starting with http.`); return; }
-        current.items.push({ id: uid(), label: (label||'TOP').toUpperCase(), name, price:'', url });
+  /** Every piece already on the site by name, newest fit first. */
+  function pastPieces(){
+    const m = new Map();
+    fits.slice().sort((a,b)=>(b.created||0)-(a.created||0)).forEach(f=>(f.items||[]).forEach(it=>{
+      const k = (it.name||'').trim().toLowerCase();
+      if(k && it.url && !m.has(k)) m.set(k, it);
+    }));
+    return m;
+  }
+  /** What kind of piece a name sounds like. */
+  const KINDS = [
+    ['BOTTOM', /\b(jeans?|trousers?|pants?|cargos|skirt|miniskirt|shorts|sweatpants|sweats|joggers|leggings|tights|corduroys?)\b/i],
+    ['SHOES', /\b(shoes?|sneakers?|loafers?|loaders|flats|boots?|heels|sandals|slides|mules|clogs|runners|trainers|nikes?|adidas|samba|spezial|gazelle|reeboks?|new balance|asics|gel-?\w*|onitsuka|puma|salomon|solomon|converse|vans|jordans?|dunks?|court visions?|air ?(max|force)\w*|crocs|birkenstocks?|uggs?)\b/i],
+    ['ACCESSORY', /\b(rings?|chains?|necklaces?|pendant|bracelets?|earrings?|hoops?|watch|sunglasses|glasses|bag|handbag|tote|purse|clutch|backpack|cap|hat|beanie|headband|clips?|belt|scarf|tie|gloves|socks|wallet|jewelry)\b/i],
+    ['OUTER', /\b(jacket|coat|bomber|cardigan|hoodie|zip|windbreaker|puffer|vest|blazer|sherpa|varsity|flannel|overshirt|shacket|trench|parka|sweater|sweatshirt|fleece|rugby)\b/i],
+    ['BOTTOM', /\bbaggy\b/i]
+  ];
+  function guessLabel(name){ const k = KINDS.find(k=>k[1].test(name)); return k ? k[0] : 'TOP'; }
+  /** Amazon links earn only when they carry your affiliate tag. */
+  function earns(url){
+    try{
+      const u = new URL(url), h = u.hostname.replace(/^www\./,'');
+      return h === 'a.co' ? false : /^(m\.|smile\.)?amazon\./.test(h) ? !!u.searchParams.get('tag') : true;
+    }catch(e){ return false; }
+  }
+  /** Full Amazon links have the product's name in them. */
+  function nameFromLink(url){
+    try{
+      const u = new URL(url), m = /amazon\./.test(u.hostname) && u.pathname.match(/^\/([^/]+)\/dp\//);
+      return m ? decodeURIComponent(m[1]).replace(/-/g,' ') : '';
+    }catch(e){ return ''; }
+  }
+  function photoLink(url){
+    const page = url.match(/^https?:\/\/(?:www\.)?imgur\.com\/([a-zA-Z0-9]+)\/?$/);
+    if(page) return 'https://i.imgur.com/' + page[1] + '.jpg';
+    return /^https?:\/\/(i\.imgur\.com|i\.postimg\.cc)\//i.test(url) || /\.(jpe?g|png|webp|gif)(\?|$)/i.test(url) ? url : '';
+  }
+
+  /** Lines in, fits out. Understands "name link", "link name", the two on separate
+      lines, "LABEL | name | link", a "# title" line, a $price, and photo links. */
+  function parseQuickAdd(text){
+    const past = pastPieces(), byUrl = new Map(), out = [], problems = [];
+    past.forEach(it=> byUrl.set(it.url, it));
+    let fit = null, name = null, link = null;
+    const start = ()=> fit || (fit = { title:'', cover:'', items:[] });
+    const add = (n, url, label, price)=>{
+      const old = byUrl.get(url) || {};
+      n = n || old.name || nameFromLink(url);
+      if(!n) return false;
+      start().items.push({ id: uid(), label: label || old.label || guessLabel(n), name: n, price: price || old.price || '', url });
+      return true;
+    };
+    // a name or link left waiting for its other half
+    const settle = ()=>{
+      if(name){
+        const old = past.get(name.text.toLowerCase());
+        if(old) add(old.name, old.url, name.label || old.label, name.price || old.price);
+        else problems.push('“' + name.text + '” has no link.');
       }
+      if(link && !add('', link.url, link.label, link.price)) problems.push('This link needs a name: ' + link.url);
+      name = link = null;
+    };
+    const end = ()=>{ settle(); if(fit && (fit.items.length || fit.cover)) out.push(fit); fit = null; };
+    text.split('\n').forEach(raw=>{
+      let line = raw.trim();
+      if(!line){ end(); return; }
+      if(line[0] === '#'){ end(); start().title = line.slice(1).trim(); return; }
+      const urls = line.match(/https?:\/\/[^\s|<>"]+/gi) || [];
+      if(urls.length > 1){ problems.push('Put one link on each line: ' + line.slice(0,60)); return; }
+      let url = urls[0] || '', label = '', price = '';
+      line = line.replace(url, ' ').replace(/\$\s?(\d+(?:\.\d+)?)/, (m,p)=>{ price = p; return ' '; });
+      let parts = line.split('|').map(p=>p.trim()).filter(Boolean);
+      if(!parts.length) parts = [''];
+      const lead = parts[0].match(/^(OUTER|TOP|BOTTOM|SHOES|ACCESSORY)\s*(?::\s*(.*))?$/i);
+      if(lead && (parts.length > 1 || lead[2])){ label = lead[1].toUpperCase(); if(lead[2]) parts[0] = lead[2]; else parts.shift(); }
+      const words = parts[0].replace(/^(check (this )?out( this)?( on amazon)?|i found this on amazon)\s*[:!-]?\s*/i,'').replace(/\s+/g,' ').replace(/^[\s•*–—:-]+|[\s•*–—:-]+$/g,'');
+      if(url && photoLink(url)){ settle(); start().cover = photoLink(url); return; }
+      if(url && words){ settle(); add(words, url, label, price); return; }
+      if(url){
+        if(name){ const n = name; name = null; add(n.text, url, n.label || label, n.price || price); }
+        else{ settle(); link = { url, label, price }; }
+        return;
+      }
+      if(!words) return;
+      if(link && !byUrl.has(link.url)){ const l = link; link = null; add(words, l.url, l.label || label, l.price || price); }
+      else{ settle(); name = { text: words, label, price }; }
     });
-    // drop fits with zero items
-    const valid = parsed.filter(f=>f.items.length > 0);
-    return { fits: valid, errors };
+    end();
+    const order = ['OUTER','TOP','BOTTOM','SHOES','ACCESSORY'];
+    out.forEach(f=>{
+      f.items.sort((a,b)=> order.indexOf(a.label) - order.indexOf(b.label));
+      const all = f.items.map(i=>i.name).join(' '), w = (all.match(/\b(women'?s?|womens|girls?)\b/gi)||[]).length, m = (all.match(/\b(men'?s?|mens)\b/gi)||[]).length;
+      f.cat = w && !m ? 'women' : m && !w ? 'men' : activeCat === 'women' ? 'women' : 'men';
+      if(!f.title) f.title = f.items.slice(0,2).map(i=>i.name).join(' + ').slice(0,70);
+      if(!f.items.length) problems.push('There’s a photo with no pieces under it.');
+    });
+    return { fits: out.filter(f=>f.items.length), problems };
+  }
+
+  let quick = { fits: [], problems: [] };
+  function readQuickAdd(){
+    quick = parseQuickAdd(document.getElementById('bulkInput').value);
+    const n = quick.fits.length, btn = document.getElementById('bulkImport'), errEl = document.getElementById('bulkError');
+    btn.textContent = n > 1 ? `Add ${n} fits` : 'Check and save';
+    btn.disabled = !n || quick.problems.length > 0;
+    errEl.innerHTML = quick.problems.slice(0,5).map(escapeHtml).join('<br>');
+    errEl.style.display = quick.problems.length ? 'block' : 'none';
+    document.getElementById('bulkPreview').innerHTML = quick.fits.map(f=>
+      `<div class="qa-fit"><strong>${escapeHtml(f.title)}</strong> · ${f.cat === 'women' ? 'Women' : 'Men'}${f.cover ? '' : ' · <span class="qa-warn">no photo yet</span>'}` +
+      f.items.map(i=> `<br><span class="qa-l">${i.label}</span>${escapeHtml(i.name)}${earns(i.url) ? '' : ' <span class="qa-warn">⚠ no affiliate tag, so this link won’t pay you</span>'}`).join('') + '</div>').join('');
   }
 
   document.getElementById('bulkImport').addEventListener('click', async ()=>{
-    const text = document.getElementById('bulkInput').value;
+    readQuickAdd();
+    if(!quick.fits.length || quick.problems.length) return;
     const errEl = document.getElementById('bulkError');
-    const previewEl = document.getElementById('bulkPreview');
-    const { fits: newFits, errors } = parseBulk(text);
-
-    if(errors.length){
-      errEl.innerHTML = errors.slice(0,6).join('<br>') + (errors.length>6?`<br>…and ${errors.length-6} more.`:'');
-      errEl.style.display = 'block';
+    // One fit opens in the normal form, filled in, for a last look.
+    if(quick.fits.length === 1){
+      bulkModal.classList.remove('open');
+      openFitForm(null, quick.fits[0]);
       return;
     }
-    if(newFits.length === 0){
-      errEl.textContent = 'Nothing to import — paste at least one fit.';
-      errEl.style.display = 'block';
-      return;
-    }
-    errEl.style.display = 'none';
+    const toVault = activeCat === 'vault', now = Date.now();
+    const newFits = quick.fits.map((f,i)=>({ id: uid(), created: now + quick.fits.length - i, ...f, photo: f.cover, style: '',
+      vault: toVault, vaultTags: toVault ? ['premium'] : [], teasePublic: false }));
 
     const prevFits = fits.map(f=>({...f}));
-    // insert the whole imported batch at the TOP of its category (same behavior as adding
-    // a single fit) — they land as Fit 01, 02... and push existing fits down, instead of
-    // getting buried at the end. The batch's internal order (as pasted) is preserved.
-    const batchCat = newFits[0].cat || activeCat;
-    const insertAt = fits.findIndex(f => (f.cat || 'men') === batchCat);
-    if(insertAt === -1) fits = fits.concat(newFits);
-    else fits.splice(insertAt, 0, ...newFits);
+    // each lands at the top of its own category, in the order pasted
+    newFits.slice().reverse().forEach(f=>{
+      const at = fits.findIndex(x => catOf(x) === f.cat);
+      if(at === -1) fits.push(f); else fits.splice(at, 0, f);
+    });
     const ok = await saveFits();
     if(!ok){
       fits = prevFits;
-      errEl.textContent = 'Import failed to save — try again in a moment.';
+      errEl.textContent = 'Couldn’t save. Try again in a moment.';
       errEl.style.display = 'block';
       return;
     }
-    const itemTotal = newFits.reduce((s,f)=>s+f.items.length,0);
+    const bare = newFits.filter(f=>!f.cover).length;
     bulkModal.classList.remove('open');
     render();
     showAddFitShortcut();
-    alertBox(`Imported ${newFits.length} fit${newFits.length>1?'s':''} · ${itemTotal} items. Add thumbnails via each fit's edit button.`);
+    alertBox(`Added ${newFits.length} fits.` + (bare ? ` ${bare} still need a photo: tap Edit on the fit.` : ''));
   });
 
   // ---------- tabs ----------
