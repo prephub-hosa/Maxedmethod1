@@ -522,8 +522,9 @@
 
   /* ---- Prices & price filter ---- */
   .pricebar{display:flex;gap:8px;padding:14px 28px 14px;flex-wrap:wrap;}
-  /* style sub-tabs retired — every tab just shows all of its fits */
-  #priceBar{display:none !important;}
+  .price-tab{white-space:nowrap;}
+  .price-tab-unsorted{color:#E3B871;border-color:rgba(201,161,90,.5);}
+  .unsorted-note{margin:0 28px 14px;font-size:13px;line-height:1.55;color:var(--text-soft);}
   .price-tab{font-family:var(--font-body);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;background:var(--surface-2);color:var(--text-soft);border:1px solid var(--line);padding:8px 16px;border-radius:100px;transition:background .15s,color .15s,border-color .15s;-webkit-font-smoothing:antialiased;}
   .price-tab:hover{color:var(--text-soft);}
   .price-tab.active{background:var(--text);color:var(--bg);border-color:var(--text);}
@@ -552,6 +553,7 @@
   .tp-warn{color:#C9A15A;}
   @media (max-width:640px){
     .pricebar{padding:12px 22px 12px;gap:6px;}
+    .unsorted-note{margin:0 22px 12px;}
     .price-tab{font-size:12px;padding:7px 13px;}
     .fcp-amount{font-size:17px;}
     .fcp-note{font-size:10px;}
@@ -809,11 +811,13 @@
     </div>
     <span class="count" id="fitCount"></span>
   </div>
-  <div class="pricebar" id="priceBar" style="display:none">
+  <div class="pricebar" id="priceBar" role="group" aria-label="Style" style="display:none">
     <button class="price-tab active" data-style="all">All</button>
     <button class="price-tab" data-style="streetwear">Streetwear</button>
     <button class="price-tab" data-style="softboy">Softboy</button>
     <button class="price-tab" data-style="datenight">Date Night</button>
+    <!-- owner only: fits with no style yet, men's and women's together -->
+    <button class="price-tab price-tab-unsorted" data-style="none" style="display:none">Unsorted</button>
   </div>
   <div id="gridArea"><div class="loading">Loading fits…</div></div>
 
@@ -1027,12 +1031,12 @@ Cuban Chain"></textarea>
     <div class="field">
       <label>Style</label>
       <select id="fitStyleInput" aria-label="Style">
-        <option value="">— None (only shows under "All") —</option>
+        <option value="">— None (goes to your Unsorted tab) —</option>
         <option value="streetwear">Streetwear</option>
         <option value="softboy" id="fitStyleSoft">Softboy</option>
         <option value="datenight">Date Night</option>
       </select>
-      <div class="hint">Which style tab this fit appears under. Leave as None and it only shows under "All".</div>
+      <div class="hint">Which style tab this fit appears under. With None, shoppers only see it under "All", and it waits in your Unsorted tab.</div>
     </div>
     <div class="field">
       <label>Vault (premium supporters)</label>
@@ -1178,11 +1182,24 @@ if(!myUid){
     if(!s) return id;
     return (activeCat === 'women' && s.labelWomen) ? s.labelWomen : s.label;
   }
-  // keep the visible tab text in sync with whichever category is showing
-  function syncStyleTabLabels(){
+  // A fit whose style is empty or isn't one of the tabs. Only the owner sees these grouped.
+  function isUnsorted(fit){ return !STYLES.some(s => s.id === fit.style); }
+  // Keep the style tabs in step with what's showing: men's/women's wording, which one is lit,
+  // and the owner's Unsorted tab, which exists only while something is in it. The Vault and
+  // Guidebook have no style tabs, so they always go back to "All".
+  function syncStyleTabs(){
+    const hasTabs = activeCat === 'men' || activeCat === 'women';
+    const unsorted = isAdmin ? fits.filter(isUnsorted).length : 0;
+    if(!hasTabs || (activeStyle === 'none' && !unsorted)) activeStyle = 'all';
+    document.getElementById('priceBar').style.display = hasTabs ? '' : 'none';
     document.querySelectorAll('.price-tab').forEach(tab=>{
-      const id = tab.getAttribute('data-style');
-      if(id && id !== 'all') tab.textContent = styleLabel(id);
+      const id = tab.getAttribute('data-style'), on = id === activeStyle;
+      if(id === 'none'){
+        tab.textContent = `Unsorted (${unsorted})`;
+        tab.style.display = unsorted ? '' : 'none';
+      } else if(id !== 'all') tab.textContent = styleLabel(id);
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-pressed', on);
     });
   }
 
@@ -1197,11 +1214,12 @@ if(!myUid){
     return [];
   }
   function vaultHasTag(fit, tag){ return vaultTagsOf(fit).indexOf(tag) !== -1; }
-  // Fits carry an optional `style` field set manually in the admin editor. Unassigned fits
-  // show only under "All", so a half-categorised catalog never looks broken.
+  // Fits carry an optional `style` field set manually in the admin editor. Shoppers see
+  // unassigned fits only under "All"; the owner also gets them in the Unsorted tab.
   function styleMatches(fit){
     if(activeStyle === 'all') return true;
-    return (fit.style || '') === activeStyle;
+    if(activeStyle === 'none') return isUnsorted(fit);
+    return fit.style === activeStyle;
   }
   // Anonymous locked slots for a public tab. Real vault fits that aren't individually teased
   // get a generic "Vault" slot; then `vaultExtraSlots` more are added, marked "Next drop".
@@ -1244,6 +1262,8 @@ if(!myUid){
         .filter(x=> x.f.vault)
         .filter(x=>styleMatches(x.f));
     }
+    // Owner's to-do list: every fit with no style, from men's, women's and the Vault.
+    if(activeStyle === 'none') return isAdmin ? fits.map((f,gi)=>({f,gi})).filter(x=>isUnsorted(x.f)) : [];
     // Normal tabs: this gender's fits, in order.
     const all = fits.map((f,gi)=>({f,gi}))
       .filter(x=> catOf(x.f) === activeCat)
@@ -1498,13 +1518,11 @@ if(!myUid){
   function render(){
     syncVaultHype();
     document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.getAttribute('data-cat')===activeCat));
-    syncStyleTabLabels(); // "Softboy" in men's, "Soft Girl" in women's
+    syncStyleTabs();
 
     // ---- Guidebook tab: swap the fit grid out for the guide, hide the fit-only controls ----
     const isGuide = (activeCat === 'guide');
-    const priceBar = document.getElementById('priceBar');
     const countEl0 = document.getElementById('fitCount');
-    if(priceBar) priceBar.style.display = isGuide ? 'none' : '';
     if(countEl0) countEl0.style.display = isGuide ? 'none' : '';
     if(isGuide){
       gridArea.innerHTML = guideSectionHTML();
@@ -1552,7 +1570,9 @@ if(!myUid){
     const vaultReqBar = (activeCat === 'vault' && vaultUnlocked && !isAdmin)
       ? '<button class="vault-req-bar" id="vaultReqBar">✦ Request a fit or ask a question →</button>'
       : '';
-    gridArea.innerHTML = vaultReqBar + '<div class="fits-grid" id="fitsGrid"></div>';
+    const unsortedNote = activeStyle === 'none'
+      ? '<p class="unsorted-note">Only you can see this tab. These fits have no style yet: tap ✎ on one and pick its Style to move it.</p>' : '';
+    gridArea.innerHTML = vaultReqBar + unsortedNote + '<div class="fits-grid" id="fitsGrid"></div>';
     const grid = document.getElementById('fitsGrid');
     const vrb = document.getElementById('vaultReqBar');
     if(vrb) vrb.addEventListener('click', openRequests);
@@ -1621,7 +1641,7 @@ if(!myUid){
     let fitNum = 0; // FIT label counter — only real fits get a number, teasers don't consume one
     filtered.forEach((entry, i) => {
       const fit = entry.f;
-      const isTeaser = fit.vault && activeCat !== 'vault';
+      const isTeaser = fit.vault && activeCat !== 'vault' && activeStyle !== 'none';
       const card = document.createElement('div');
       card.className = 'fit-card' + (isTeaser ? ' fit-card-locked' : '') + (isAdmin && pairingFrom && !isTeaser && fit.id !== pairingFrom ? ' pair-target' : '');
       card.setAttribute('data-index', i); // filtered index
@@ -1698,7 +1718,7 @@ if(!myUid){
         <img class="fit-cover" src="${escapeAttr(fit.cover)}" alt="${escapeAttr(fit.title)}" onerror="this.style.background='#201F1D'">
         ${badgeStack}
         <div class="fit-card-footer">
-          <span class="fit-tag">FIT ${String(fitNum).padStart(2,'0')}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
+          <span class="fit-tag">FIT ${String(fitNum).padStart(2,'0')}${activeStyle === 'none' ? (catOf(fit) === 'women' ? ' · WOMEN' : ' · MEN') + (fit.vault ? ' · VAULT' : '') : ''}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
           <div class="fit-shop-cue">Shop ${itemCount} ${itemCount === 1 ? 'piece' : 'pieces'} <span class="arr">→</span></div>
         </div>
         ${!isAdmin ? `
@@ -1862,6 +1882,7 @@ if(!myUid){
     pairingFrom = id;
     const other = (catOf(fit) === 'women') ? 'men' : 'women';
     activeCat = other;
+    activeStyle = 'all'; // the partner may be in a different style
     render();
     const bar = document.querySelector('.tabbar');
     if(bar) window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 12, behavior:'smooth' });
@@ -2239,7 +2260,7 @@ if(!myUid){
       document.getElementById('fitCoverInput').value = '';
       document.getElementById('fitPhotoInput').value = '';
       setFitCatToggle(activeCat);
-      document.getElementById('fitStyleInput').value = (activeStyle !== 'all') ? activeStyle : '';
+      document.getElementById('fitStyleInput').value = (activeStyle === 'all' || activeStyle === 'none') ? '' : activeStyle;
       setFitVaultToggle(activeCat === 'vault');
       setFitVaultTags(['premium']);
       setFitTease(false);
@@ -2416,6 +2437,7 @@ if(!myUid){
       const insertAt = fits.findIndex(f => (f.cat || 'men') === newFit.cat);
       if(insertAt === -1) fits.push(newFit);       // first fit in this category — nothing to insert before
       else fits.splice(insertAt, 0, newFit);
+      if(!styleMatches(newFit)) activeStyle = 'all'; // so the new fit is on screen after saving
     }
     const ok = await saveFits();
     if(!ok){
@@ -2836,7 +2858,7 @@ if(!myUid){
     bulkModal.classList.remove('open');
     render();
     showAddFitShortcut();
-    alertBox(`Added ${newFits.length} fits.` + (bare ? ` ${bare} still need a photo: tap Edit on the fit.` : ''));
+    alertBox(`Added ${newFits.length} fits.` + (bare ? ` ${bare} still need a photo: tap Edit on the fit.` : '') + ' They have no style yet, so they’re waiting in your Unsorted tab.');
   });
 
   // ---------- tabs ----------
@@ -2881,7 +2903,6 @@ if(!myUid){
       const s = tab.getAttribute('data-style');
       if(s === activeStyle) return;
       activeStyle = s;
-      document.querySelectorAll('.price-tab').forEach(t=> t.classList.toggle('active', t === tab));
       render();
     });
   });
