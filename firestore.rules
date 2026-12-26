@@ -1,0 +1,69 @@
+rules_version = '2';
+// Paste all of this into Firebase > Firestore Database > Rules. Swap the one capital-letters
+// placeholder below for your own User UID (Firebase > Authentication > Users). Press Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function owner() {
+      return request.auth != null && request.auth.uid == 'PASTE_YOUR_USER_UID';
+    }
+    // What the list called `field` holds before and after this write.
+    function before(field) { return resource == null ? [] : resource.data.get(field, []); }
+    function after(field) { return request.resource.data.get(field, []); }
+    function newest(field) { return after(field)[after(field).size() - 1]; }
+    // A visitor may add one entry to the end of the list and change nothing else.
+    function addsOne(field) {
+      return after(field).size() == before(field).size() + 1
+        && (before(field).size() == 0 || after(field)[0:before(field).size()] == before(field))
+        && (resource == null
+          ? request.resource.data.keys().hasOnly([field])
+          : request.resource.data.diff(resource.data).affectedKeys().hasOnly([field]));
+    }
+
+    // The site itself: anyone can look, only the owner can change it.
+    match /maxedmethod/catalog  { allow read: if true; allow write: if owner(); }
+    match /maxedmethod/settings { allow read: if true; allow write: if owner(); }
+
+    // Counts of visits and clicks. Visitors add to them and can't delete any.
+    match /maxedmethod/analytics {
+      allow read: if true;
+      allow create: if true;
+      allow update: if owner() || request.resource.data.keys().hasAll(resource.data.keys());
+      allow delete: if owner();
+    }
+
+    // Reviews wait for the owner to approve them.
+    match /maxedmethod/reviews {
+      allow read: if true;
+      allow create, update: if owner() || (addsOne('reviews')
+        && newest('reviews').keys().hasOnly(['id', 'name', 'text', 'stars', 'approved', 'ts'])
+        && newest('reviews').approved == false
+        && newest('reviews').stars is int && newest('reviews').stars >= 1 && newest('reviews').stars <= 5
+        && newest('reviews').name is string && newest('reviews').name.size() <= 40
+        && newest('reviews').text is string && newest('reviews').text.size() <= 500);
+      allow delete: if owner();
+    }
+
+    // The email list: anyone can join it, only the owner can read it.
+    match /maxedmethod/subscribers {
+      allow read, delete: if owner();
+      allow create, update: if owner() || (addsOne('emails')
+        && newest('emails').keys().hasOnly(['email', 'ts'])
+        && newest('emails').email is string && newest('emails').email.size() <= 200
+        && newest('emails').email.matches('[^ @]+@[^ @]+[.][^ @]+'));
+    }
+
+    // Requests and questions, one document per browser, named thread_<random id>.
+    // You can open one only if you know its id. The old shared one is the owner's only.
+    match /maxedmethod/{thread} {
+      allow list, delete: if owner();
+      allow get: if owner() || thread.matches('thread_u_.{12,}');
+      allow create, update: if owner() || (thread.matches('thread_u_.{12,}') && addsOne('items')
+        && newest('items').keys().hasOnly(['id', 'uid', 'name', 'text', 'reply', 'done', 'ts'])
+        && 'thread_' + newest('items').uid == thread
+        && newest('items').reply == '' && newest('items').done == false
+        && newest('items').name is string && newest('items').name.size() <= 40
+        && newest('items').text is string && newest('items').text.size() <= 600);
+    }
+  }
+}
