@@ -65,17 +65,12 @@
   .guide-note a{color:#B8935A;text-decoration:none;font-weight:600;border-bottom:1px solid rgba(184,147,90,.35);transition:border-color .15s;}
   .guide-note a:hover{border-color:#B8935A;}
   .status-badge{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 14px;border:1px solid var(--line);border-radius:100px;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--text-soft);}
-  /* price-rise bar: the first thing on the page until the Vault is unlocked */
-  .vault-bar{display:block;width:100%;padding:12px 16px;border:none;background:linear-gradient(90deg,#C9A15A,#E9C481 50%,#C9A15A);color:#0C0C0B;font-family:var(--font-body);font-size:15px;font-weight:600;line-height:1.4;text-align:center;cursor:pointer;}
-  .vault-bar[hidden]{display:none;}
-  .vault-bar b{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;}
-  .vault-bar:hover{filter:brightness(1.06);}
-  /* the Vault's spot in the hero */
-  .vault-card{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;max-width:500px;margin-top:22px;padding:18px 20px;border:1px solid rgba(201,161,90,.5);border-radius:16px;background:linear-gradient(120deg,rgba(201,161,90,.2),rgba(201,161,90,.05) 70%);color:var(--text);text-align:left;font-family:var(--font-body);cursor:pointer;transition:border-color .15s,background-color .15s;}
-  .vault-card:hover{border-color:#E3B871;background-color:rgba(201,161,90,.08);}
-  .vc-title{display:block;font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.15;letter-spacing:-.01em;color:#E3B871;}
-  .vc-sub{display:block;margin-top:5px;font-size:14px;line-height:1.45;color:var(--text);}
-  .vc-go{display:inline-block;margin-top:12px;padding:8px 15px;border-radius:100px;background:#E3B871;color:#0C0C0B;font-size:14px;font-weight:700;}
+  /* the Vault's spot in the hero: one quiet row */
+  .vault-card{display:flex;align-items:center;gap:10px;width:100%;max-width:500px;min-height:44px;margin-top:18px;padding:4px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--text-soft);text-align:left;font-family:var(--font-body);font-size:13px;line-height:1.3;cursor:pointer;transition:border-color .15s;}
+  .vault-card:hover{border-color:var(--text-dim);}
+  .vc-title{flex:none;font-weight:600;color:#E3B871;}
+  .vc-sub{flex:1;min-width:0;}
+  .vc-go{flex:none;color:var(--text);white-space:nowrap;}
   /* real Vault covers, blurred */
   .vault-peek{display:flex;flex:none;}
   .vault-peek:empty{display:none;}
@@ -245,10 +240,6 @@
   .vault-lock-overlay .vlo-label{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.02em;color:#F5F3ED;}
   .vault-lock-overlay .vlo-sub{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(227,184,113,.9);margin-top:2px;}
   .fit-card-locked:hover .vlo-star{text-shadow:0 0 26px rgba(201,161,90,.85);}
-  .fit-cover-blurred.slot-flip{transform:scale(1.1) scaleX(-1);}
-  .fit-card-locked:hover .fit-cover-blurred.slot-flip{transform:scale(1.13) scaleX(-1);}
-  .slot-blank{background:radial-gradient(circle at 50% 40%, #3A3127 0%, #1A1815 60%, #121110 100%);}
-  .vault-lock-overlay.vlo-upcoming .vlo-sub{color:rgba(245,243,237,.75);}
   .vault-modal-box{position:relative;text-align:center;border-color:rgba(201,161,90,.35);box-shadow:0 24px 60px rgba(0,0,0,.5), 0 0 40px rgba(201,161,90,.12);}
   .vault-lock-icon{font-size:30px;color:#C9A15A;margin-bottom:8px;}
   .vault-modal-box .modal-title{color:#E3B871;margin-bottom:10px;}
@@ -511,10 +502,7 @@
     .hero .amazon-note{display:none;}
     .hero .status-badge{display:none;}
     .hero .mobile-note{display:block;}
-    .vault-bar{font-size:14px;padding:10px 12px;}
-    .vault-card{margin-top:12px;padding:14px 16px;gap:12px;}
-    .vc-title{font-size:19px;}
-    .vc-go{margin-top:10px;padding:7px 13px;}
+    .vault-card{margin-top:12px;}
     .roulette-row{padding-top:6px !important;padding-bottom:0 !important;}
     .tabbar{margin-top:6px;}
   }
@@ -735,7 +723,6 @@
   <button class="intro-skip" id="introSkip">Skip →</button>
 </div>
 <div id="app">
-  <button class="vault-bar" id="vaultBar" type="button" hidden></button>
   <div class="topbar">
     <div class="wordmark">MAXEDMETHOD</div>
     <div class="topbar-nav">
@@ -751,8 +738,7 @@
       <p class="amazon-note">Every piece links to Amazon, so you can check sizes, colors and today’s price in one place.</p>
       <div class="status-badge"><span class="status-dot"></span>Currently adding more outfits</div>
       <button class="vault-card" id="vaultNudge" type="button">
-        <span><span class="vc-title">✦ The Vault</span><span class="vc-sub" id="vcSub">Early-access and premium fits.</span><span class="vc-go" id="vcGo">Open the Vault</span></span>
-        <span class="vault-peek" data-peek="3" aria-hidden="true"></span>
+        <span class="vc-title">✦ The Vault</span><span class="vc-sub" id="vcSub">Early-access and premium fits</span><span class="vc-go" id="vcGo">Open →</span>
       </button>
     </div>
     <div class="squad-banner" id="squadBanner">
@@ -1144,10 +1130,6 @@ if(!myUid){
   let vaultCode = '';      // shared supporter code (owner-set, stored in settings)
   let supporterUrl = '';   // Stripe payment link for Vault access (owner-set)
   let topSupporters = [];  // [{name, amount}] owner-managed Hall of Supporters
-  // Locked vault slots in the Men's/Women's grids: one per real vault fit in that tab, PLUS this
-  // many "Next drop" slots (owner-set in Vault Setup). The extras are labelled as upcoming —
-  // never presented as fits that are already inside.
-  let vaultExtraSlots = 3;
   const VAULT_PRICE = '$1.99';      // also set on the Stripe link: change both together
   let vaultNextPrice = '$3.99';     // what it is going up to (owner-set in Vault Setup; blank hides the notice)
   // Guidebook (owner-set in the "Guidebook" admin button; these are the fallbacks)
@@ -1221,41 +1203,7 @@ if(!myUid){
     if(activeStyle === 'none') return isUnsorted(fit);
     return fit.style === activeStyle;
   }
-  // Anonymous locked slots for a public tab. Real vault fits that aren't individually teased
-  // get a generic "Vault" slot; then `vaultExtraSlots` more are added, marked "Next drop".
-  function vaultSlotsFor(all, shownTeasers){
-    const vaultInCat = all.filter(x=> x.f.vault);
-    const covers = vaultInCat.map(x=> x.f.cover).filter(Boolean);
-    const existing = Math.max(0, vaultInCat.length - shownTeasers);
-    const extra = Math.max(0, Math.min(24, vaultExtraSlots|0));
-    const out = [];
-    for(let k=0; k<existing+extra; k++){
-      out.push({ gi:-1, f:{
-        id: 'vslot-'+activeCat+'-'+k, vault:true, placeholder:true,
-        upcoming: k >= existing,
-        cover: covers.length ? covers[(k*3+1) % covers.length] : '',
-        flip: k % 2 === 0, items:[]
-      }});
-    }
-    return out;
-  }
-  // Mix real teasers and anonymous slots so the two kinds alternate instead of clumping.
-  function interleave(a, b){
-    if(!a.length) return b.slice();
-    if(!b.length) return a.slice();
-    const L = a.length + b.length, out = new Array(L);
-    for(let j=0;j<a.length;j++){
-      let pos = Math.min(L-1, Math.floor((j+0.5)*L/a.length));
-      while(out[pos] !== undefined) pos = (pos+1) % L;
-      out[pos] = a[j];
-    }
-    let bi = 0;
-    for(let i=0;i<L;i++) if(out[i] === undefined) out[i] = b[bi++];
-    return out;
-  }
-  // withSlots: add the anonymous locked vault slots (only render() asks for these — reordering
-  // and drag-drop call getFiltered() plain, so their indices never see a placeholder).
-  function getFiltered(withSlots){
+  function getFiltered(){
     if(activeCat === 'vault'){
       // Vault tab: only vault-flagged fits, still respects the style sub-tabs
       return fits.map((f,gi)=>({f,gi}))
@@ -1272,14 +1220,7 @@ if(!myUid){
     // Locked vault teasers: shown to visitors who haven't unlocked, AND always to the owner
     // (so they're visible/editable in Owner mode). Supporters see them only in the vault.
     const teasers = all.filter(x=> x.f.vault && x.f.teasePublic && (isAdmin || !vaultUnlocked));
-    const slots = (withSlots && activeStyle === 'all' && (isAdmin || !vaultUnlocked))
-      ? vaultSlotsFor(all, teasers.length) : [];
-    if(isAdmin){
-      // Owner view: real fits + teasers keep the exact same order/indices as getFiltered(),
-      // and the anonymous slots trail at the end as a preview of what visitors see.
-      return spreadLocked(reals, teasers).concat(slots);
-    }
-    return spreadLocked(reals, interleave(teasers, slots));
+    return spreadLocked(reals, teasers);
   }
   function spreadLocked(reals, teasers){
     if(teasers.length === 0) return reals;
@@ -1530,15 +1471,13 @@ if(!myUid){
       return;
     }
 
-    let filtered = getFiltered(true);
+    let filtered = getFiltered();
     // saved-only view
     if(showSaved){
       filtered = filtered.filter(e => wishlist[e.f.id]);
     }
-    // the look counter only counts real fits — the anonymous vault slots aren't looks
-    const realFiltered = filtered.filter(e => !e.f.placeholder);
     const countEl = document.getElementById('fitCount');
-    if(countEl) animateCount(countEl, realFiltered.length);
+    if(countEl) animateCount(countEl, filtered.length);
 
     if(filtered.length === 0){
       const label = activeCat === 'women' ? "Women's" : activeCat === 'vault' ? "Vault" : "Men's";
@@ -1590,7 +1529,7 @@ if(!myUid){
     // LOWEST PRICE: the cheapest base fit in this section (real, and useful to a teen budget)
     let lowestPriceId = null;
     let cheapest = Infinity;
-    realFiltered.forEach(({f})=>{
+    filtered.forEach(({f})=>{
       const p = basePrice(f.items);
       if(p !== null && p < cheapest){ cheapest = p; lowestPriceId = f.id; }
     });
@@ -1612,7 +1551,7 @@ if(!myUid){
         clicksByTitle[t] = (clicksByTitle[t] || 0) + (fs[id].clicks || 0);
       });
       let topClicks = 0;
-      realFiltered.forEach(({f})=>{
+      filtered.forEach(({f})=>{
         const t = (f.title || '').trim().toLowerCase();
         const c = clicksByTitle[t] || 0;
         if(c > topClicks){ topClicks = c; mostShoppedTitle = t; }
@@ -1623,7 +1562,7 @@ if(!myUid){
       // (falls back to the first one if none of the current ids have clicks yet).
       if(mostShoppedTitle){
         let best = -1;
-        realFiltered.forEach(({f})=>{
+        filtered.forEach(({f})=>{
           if((f.title||'').trim().toLowerCase() !== mostShoppedTitle) return;
           const c = (fs[f.id] && fs[f.id].clicks) || 0;
           if(c > best){ best = c; mostShoppedId = f.id; }
@@ -1633,9 +1572,9 @@ if(!myUid){
 
     // CREATOR'S PICK: rotates weekly. Honest claim — it's simply the one being featured.
     let creatorsPickId = null;
-    if(realFiltered.length){
+    if(filtered.length){
       const weekPeriod = Math.floor(Date.now() / (1000*60*60*24*7));
-      creatorsPickId = realFiltered[(weekPeriod * 3 + 1) % realFiltered.length].f.id;
+      creatorsPickId = filtered[(weekPeriod * 3 + 1) % filtered.length].f.id;
     }
 
     let fitNum = 0; // FIT label counter — only real fits get a number, teasers don't consume one
@@ -1668,27 +1607,6 @@ if(!myUid){
         if(isNew)                     badges.push('<span class="tag tag-new">New</span>');
       }
       const badgeStack = badges.length ? `<div class="badge-stack">${badges.join('')}</div>` : '';
-      // Anonymous locked vault slot (one per un-teased vault fit, plus the "Next drop" extras).
-      if(fit.placeholder){
-        const sub = fit.upcoming ? 'Next drop' : (isAdmin ? 'Vault fit (not teased)' : 'Unlock for ' + VAULT_PRICE);
-        card.innerHTML = `
-          ${fit.cover
-            ? `<img class="fit-cover fit-cover-blurred${fit.flip?' slot-flip':''}" src="${escapeAttr(fit.cover)}" alt="Vault slot — supporters only" onerror="this.style.background='#201F1D'">`
-            : `<div class="fit-cover slot-blank"></div>`}
-          <div class="vault-lock-overlay${fit.upcoming?' vlo-upcoming':''}">
-            <div class="vlo-star">✦</div>
-            <div class="vlo-label">Vault</div>
-            <div class="vlo-sub">${sub}</div>
-          </div>
-          <div class="fit-card-footer"><span class="fit-tag">✦ VAULT${fit.upcoming ? ' · SOON' : ''}${isAdmin ? ' · AUTO SLOT' : ''}</span></div>
-        `;
-        if(!isAdmin){
-          card.addEventListener('click', ()=> openVaultGate());
-          addCardButton(card, 'Locked Vault fit. Unlock the Vault');
-        }
-        grid.appendChild(card);
-        return;
-      }
       // Locked vault teaser shown in a public tab.
       if(isTeaser){
         card.innerHTML = `
@@ -2865,8 +2783,7 @@ if(!myUid){
   // Note: deliberately NOT re-fetching analytics on tab switch. Analytics is loaded once at
   // boot and kept up to date locally by bumpFitStat. An extra fetch here was overwriting the
   // cache mid-render and making click-based badges flicker out when switching sections.
-  // price bar and hero card → jump to the Vault (reuses the tab's gate/unlock logic)
-  document.getElementById('vaultBar').addEventListener('click', ()=> document.querySelector('.tab[data-cat="vault"]').click());
+  // hero card → jump to the Vault (reuses the tab's gate/unlock logic)
   (function initVaultNudge(){
     const vn = document.getElementById('vaultNudge');
     if(!vn) return;
@@ -3231,14 +3148,12 @@ if(!myUid){
       topSupporters = Array.isArray(d.topSupporters) ? d.topSupporters : [];
       if(typeof d.guideUrl === 'string' && d.guideUrl.trim()) guideUrl = d.guideUrl.trim();
       if(typeof d.guidePrice === 'string') guidePrice = d.guidePrice.trim();
-      const prevExtra = vaultExtraSlots;
       if(typeof d.vaultNextPrice === 'string') vaultNextPrice = d.vaultNextPrice;
       syncVaultHype();
-      if(typeof d.vaultExtraSlots === 'number' && d.vaultExtraSlots >= 0) vaultExtraSlots = Math.floor(d.vaultExtraSlots);
       applyVaultSupportLink();
       renderSupporters();
       // settings can land after the catalog — refresh what's on screen if it depends on them
-      if(fits.length && (activeCat === 'guide' || vaultExtraSlots !== prevExtra)) render();
+      if(fits.length && activeCat === 'guide') render();
     }catch(e){ pricesHidden = false; }
     applyPriceVisibility();
   })();
@@ -3310,17 +3225,13 @@ if(!myUid){
 
   // ---------- vault (premium supporter gate) ----------
   const vaultModal = document.getElementById('vaultModal');
-  // The bar, the hero card and the popup. No fit count, on purpose. The covers are real, and
+  // The hero card and the popup. No fit count, on purpose. The covers are real, and
   // "land here first" shows only while some fits are tagged Early Access.
   function syncVaultHype(){
     const inside = fits.filter(f=> f.vault), open = vaultUnlocked && !isAdmin, rise = open ? '' : vaultNextPrice;
     const has = tag => inside.some(f=> vaultHasTag(f, tag));
-    const bar = document.getElementById('vaultBar');
-    bar.hidden = !rise;
-    bar.innerHTML = `Vault price is going up to ${escapeHtml(rise)} soon. <b>Get in for ${VAULT_PRICE} →</b>`;
-    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new.'
-      : 'Early-access and premium fits you can’t see anywhere else on the site.';
-    document.getElementById('vcGo').textContent = open ? 'Open the Vault' : `Unlock for ${VAULT_PRICE}`;
+    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new' : 'Early-access and premium fits';
+    document.getElementById('vcGo').textContent = open ? 'Open →' : `${VAULT_PRICE} →`;
     document.getElementById('vaultPerks').innerHTML = [
       '<b>Early-access and premium fits</b> hidden from the rest of the site',
       has('early') ? 'New drops land here first' : '',
@@ -3344,7 +3255,7 @@ if(!myUid){
       fig.querySelector('img').addEventListener('error', ()=>{ fig.hidden = true; });
     }
     document.querySelectorAll('.vault-peek').forEach(el=>{
-      const want = covers.filter(c=> !el.closest('#vaultModal') || !sample || c !== sample.cover).slice(0, +el.getAttribute('data-peek'));
+      const want = covers.filter(c=> !sample || c !== sample.cover).slice(0, +el.getAttribute('data-peek'));
       if(el.getAttribute('data-shown') === want.join()) return;   // render() runs often: don't reload pictures
       el.setAttribute('data-shown', want.join());
       el.innerHTML = want.map(c=> `<span><img src="${escapeAttr(c)}" alt="" onerror="this.remove()"></span>`).join('');
@@ -3411,18 +3322,14 @@ if(!myUid){
       if(url === null) return;
       const code = prompt('Shared supporter unlock code (also put this in the Stripe link\'s after-payment message):', vaultCode || '');
       if(code === null) return;
-      const extraIn = prompt('Locked vault slots in Men\'s/Women\'s: each tab always gets one per vault fit. How many EXTRA "Next drop" slots on top of that? (0–24)', String(vaultExtraSlots));
-      if(extraIn === null) return;
-      const nextIn = prompt('Price the Vault is going up to, like $3.99. This shows the "price is going up soon" notice. Leave blank to hide it.', vaultNextPrice);
+      const nextIn = prompt('Price the Vault is going up to, like $3.99. This shows the "going up soon" note in the Vault popup. Leave blank to hide it.', vaultNextPrice);
       if(nextIn === null) return;
       vaultNextPrice = nextIn.trim();
-      const extraN = parseInt(extraIn, 10);
       supporterUrl = url.trim();
       vaultCode = code.trim();
-      if(!isNaN(extraN)) vaultExtraSlots = Math.max(0, Math.min(24, extraN));
       applyVaultSupportLink();
       render();
-      try{ await setDoc(SETTINGS_DOC, { supporterUrl, vaultCode, vaultExtraSlots, vaultNextPrice }, { merge:true }); vf.textContent = 'Vault Setup ✓'; }
+      try{ await setDoc(SETTINGS_DOC, { supporterUrl, vaultCode, vaultNextPrice }, { merge:true }); vf.textContent = 'Vault Setup ✓'; }
       catch(e){ alert('Could not save vault settings — try again.'); }
     });
   })();
