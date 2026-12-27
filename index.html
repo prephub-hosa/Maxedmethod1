@@ -1131,7 +1131,7 @@ if(!myUid){
   let supporterUrl = '';   // Stripe payment link for Vault access (owner-set)
   let topSupporters = [];  // [{name, amount}] owner-managed Hall of Supporters
   const VAULT_PRICE = '$0.99';      // also set on the Stripe link: change both together
-  let vaultNextPrice = '$3.99';     // what it is going up to (owner-set in Vault Setup; blank hides the notice)
+  let vaultNextPrice = '';          // set in Vault Setup to show a "Going up to … soon" note; blank hides it
   // Guidebook (owner-set in the "Guidebook" admin button; these are the fallbacks)
   let guideUrl   = 'https://buy.stripe.com/3cI8wQgG83zO1X69ac5Rm05';
   let guidePrice = '$2.99';
