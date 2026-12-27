@@ -894,9 +894,9 @@
       <div class="vault-peek" data-peek="4" aria-hidden="true"></div>
     </div>
     <ul class="vault-perks" id="vaultPerks"></ul>
-    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock the Vault for $1.99</a>
+    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock the Vault for $0.99</a>
     <p class="vault-rise" id="vaultRise" hidden></p>
-    <p class="vault-modal-sub">Pay by card or Cash App, $1.99 or more. Your code shows right after. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
+    <p class="vault-modal-sub">Pay by card or Cash App, $0.99 or more. Your code shows right after. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
     <button type="button" class="vault-link" id="vaultHaveCode" aria-expanded="false" aria-controls="vaultCodeRow">Already have a code?</button>
     <div class="vault-code-row" id="vaultCodeRow" hidden>
       <input type="text" id="vaultCodeInput" aria-label="Vault code" placeholder="Enter your code" autocomplete="off">
@@ -1130,11 +1130,15 @@ if(!myUid){
   let vaultCode = '';      // shared supporter code (owner-set, stored in settings)
   let supporterUrl = '';   // Stripe payment link for Vault access (owner-set)
   let topSupporters = [];  // [{name, amount}] owner-managed Hall of Supporters
-  const VAULT_PRICE = '$1.99';      // also set on the Stripe link: change both together
-  let vaultNextPrice = '$3.99';     // what it is going up to (owner-set in Vault Setup; blank hides the notice)
+  const VAULT_PRICE = '$0.99';      // also set on the Stripe link: change both together
+  let vaultNextPrice = '';          // set in Vault Setup to show a "Going up to … soon" note; blank hides it
   // Guidebook (owner-set in the "Guidebook" admin button; these are the fallbacks)
-  let guideUrl   = 'https://buy.stripe.com/3cI7sMey0b2gdFOgCE5Rm00';
-  let guidePrice = '$5.99';
+  let guideUrl   = 'https://buy.stripe.com/3cI8wQgG83zO1X69ac5Rm05';
+  let guidePrice = '$2.99';
+  // Stripe links from before the price drop. If one is still saved in settings, use the new one.
+  const OLD_VAULT_LINK = 'https://buy.stripe.com/eVq7sMgG8fiw0T27245Rm01';
+  const NEW_VAULT_LINK = 'https://buy.stripe.com/28EdRa89C3zO1X63PS5Rm04';
+  const OLD_GUIDE_LINK = 'https://buy.stripe.com/3cI7sMey0b2gdFOgCE5Rm00';
   let editingId = null; // id of fit currently being edited, null = new
   let itemDraft = [];
   let activeCat = 'men'; // which tab is showing
@@ -2916,7 +2920,7 @@ if(!myUid){
     gf.addEventListener('click', async ()=>{
       const url = prompt('Guidebook payment link from Stripe (where the "Get the guide" button goes):', guideUrl || '');
       if(url === null) return;
-      const price = prompt('Price shown on the button (e.g. $5.99 — leave blank to hide):', guidePrice || '');
+      const price = prompt('Price shown on the button (e.g. $2.99 — leave blank to hide):', guidePrice || '');
       if(price === null) return;
       const u = url.trim();
       if(u && !/^https?:\/\//i.test(u)){ alert('That link needs to start with https://'); return; }
@@ -3175,10 +3179,12 @@ if(!myUid){
       const d = snap.exists() ? snap.data() : {};
       pricesHidden = !!d.hidePrices;
       vaultCode = (d.vaultCode || '').trim();
-      supporterUrl = d.supporterUrl || '';
+      supporterUrl = d.supporterUrl === OLD_VAULT_LINK ? NEW_VAULT_LINK : (d.supporterUrl || '');
       topSupporters = Array.isArray(d.topSupporters) ? d.topSupporters : [];
-      if(typeof d.guideUrl === 'string' && d.guideUrl.trim()) guideUrl = d.guideUrl.trim();
-      if(typeof d.guidePrice === 'string') guidePrice = d.guidePrice.trim();
+      if(d.guideUrl !== OLD_GUIDE_LINK){   // an old link comes with the old price, so skip both
+        if(typeof d.guideUrl === 'string' && d.guideUrl.trim()) guideUrl = d.guideUrl.trim();
+        if(typeof d.guidePrice === 'string') guidePrice = d.guidePrice.trim();
+      }
       if(typeof d.vaultNextPrice === 'string') vaultNextPrice = d.vaultNextPrice;
       syncVaultHype();
       applyVaultSupportLink();
