@@ -172,6 +172,9 @@
   .duo-switch small{font-family:var(--font-mono);font-weight:400;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim);}
   .duo-switch b{font-size:18px;color:var(--text-soft);transition:transform .15s;}
   .duo-switch:hover b{transform:translateX(3px);}
+  .guide-card{margin:22px 0 0;border-color:rgba(201,161,90,.35);}
+  .guide-card em{font-style:normal;font-family:var(--font-body);font-weight:400;font-size:13px;letter-spacing:0;line-height:1.4;color:var(--text-soft);}
+  .guide-card b{color:#E3B871;}
   .pair-banner{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:400;display:flex;align-items:center;gap:14px;background:#F5F3ED;color:#111;font-family:var(--font-body);font-size:14px;font-weight:600;padding:12px 14px 12px 18px;border-radius:100px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.16,1,.3,1);max-width:calc(100% - 32px);}
   .pair-banner.show{transform:translate(-50%,0);}
   .pair-banner button{background:#111;color:#F5F3ED;border:none;border-radius:100px;padding:6px 12px;font-size:12px;font-weight:600;}
@@ -1967,6 +1970,19 @@ if(!myUid){
       totalRow.innerHTML = rows;
       list.appendChild(totalRow);
     }
+    // The guidebook, offered last so it never sits above the Amazon links
+    if(guideUrl){
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'duo-switch guide-card';
+      card.innerHTML = `<img src="${GUIDE_COVER}" alt=""><span>Build fits like this yourself<em>Get the guide${guidePrice ? ` for ${escapeHtml(guidePrice)}` : ''}</em></span><b aria-hidden="true">→</b>`;
+      card.addEventListener('click', ()=>{
+        if(!isAdmin){ trackEvent('guideCardClicks'); trackEvent('guideTabViews'); }
+        closeDetail();
+        goToCategory('guide');
+      });
+      list.appendChild(card);
+    }
     if(!isAdmin) trackOpen(fit);
     const wasOpen = detailOverlay.classList.contains('open');
     detailOverlay.classList.add('open');
@@ -2562,6 +2578,7 @@ if(!myUid){
             <tr><td>Women's tab views</td><td class="num">${tabWomenViews}</td></tr>
             <tr><td>"Shop the whole fit" clicks</td><td class="num">${shopAllClicks}</td></tr>
             <tr><td>Guidebook tab views</td><td class="num">${guideTabViews}</td></tr>
+            <tr><td>Guidebook card taps (under a fit)</td><td class="num">${data.guideCardClicks || 0}</td></tr>
             <tr><td>"Get the guide" clicks</td><td class="num">${guideClicks}</td></tr>
             <tr><td>Visits from a fit link (Pinterest etc.)</td><td class="num">${fitLinkOpens}</td></tr>
             <tr><td>Fit links copied by visitors</td><td class="num">${fitLinkCopies}</td></tr>
