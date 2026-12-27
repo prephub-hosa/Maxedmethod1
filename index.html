@@ -1251,6 +1251,13 @@ if(!myUid){
   const CACHE_KEY = 'maxedmethod-fits-cache';
 
   // ---------- analytics tracking ----------
+  // Daily counts run midnight to midnight Pacific, the same day Amazon's reports use.
+  const DAY_FMT = new Intl.DateTimeFormat('en-US', { timeZone:'America/Los_Angeles', year:'numeric', month:'2-digit', day:'2-digit' });
+  function dayKey(){
+    const p = {}; DAY_FMT.formatToParts(new Date()).forEach(x=>{ p[x.type] = x.value; });
+    return `${p.year}-${p.month}-${p.day}`;
+  }
+  const today = field => ({ [dayKey()]: { [field]: increment(1) } });
   async function trackVisit(){
     if(ownerDevice) return; // never count the owner's own visits
     try{
@@ -1263,7 +1270,8 @@ if(!myUid){
         visits: increment(1),
         visitsMobile: increment(isMobile ? 1 : 0),
         visitsDesktop: increment(isMobile ? 0 : 1),
-        visitsInApp: increment(IN_APP ? 1 : 0) // TikTok's or Instagram's own browser
+        visitsInApp: increment(IN_APP ? 1 : 0), // TikTok's or Instagram's own browser
+        daily: today('visits')
       }, { merge:true });
     }catch(e){ /* analytics never blocks the site */ }
   }
@@ -1311,7 +1319,8 @@ if(!myUid){
             title: fit.title,       // idempotent — safe to write every time, keeps it fresh
             [field]: increment(1)   // atomic on Firestore's servers, no race condition
           }
-        }
+        },
+        daily: today(field)
       };
       if(field === 'clicks') patch.totalClicks = increment(1);
       await setDoc(ANALYTICS_DOC, patch, { merge:true });
@@ -2479,6 +2488,26 @@ if(!myUid){
         </table>
       </div>`;
     }
+    // last 14 days, newest first; quiet days after counting began show as zeros
+    function dailyHTML(){
+      const daily = data.daily || {}, first = Object.keys(daily).sort()[0], rows = [];
+      const d = new Date(dayKey() + 'T12:00:00Z');
+      for(let i=0; i<14 && first; i++, d.setUTCDate(d.getUTCDate()-1)){
+        const k = d.toISOString().slice(0,10), n = daily[k] || {};
+        if(k < first) break;
+        const name = i === 0 ? 'Today so far' : i === 1 ? 'Yesterday'
+          : d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', timeZone:'UTC' });
+        rows.push(`<tr><td>${name}</td><td class="num">${n.visits||0}</td><td class="num">${n.opens||0}</td><td class="num">${n.clicks||0}</td></tr>`);
+      }
+      return `<div class="cat-block" id="dailyBlock">
+        <div class="cat-head">Day by day <span class="cat-sub">last 14 days</span></div>
+        ${rows.length ? `<table class="stat-table">
+          <thead><tr><th>Day</th><th class="num">Visits</th><th class="num">Opens</th><th class="num">Shop clicks</th></tr></thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>` : '<p class="hint">Nothing counted yet. The first day shows up with the next visitor.</p>'}
+        <p class="analytics-note" style="margin-top:8px;">Days run midnight to midnight Pacific, like Amazon’s reports. Counting started ${first ? new Date(first + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'UTC' }) : 'when this was added'}, so that first day is partial.</p>
+      </div>`;
+    }
     const tableHtml = tableFor('men', "Men's") + tableFor('women', "Women's");
 
     body.innerHTML = `
@@ -2487,6 +2516,8 @@ if(!myUid){
         <div class="stat-card"><div class="stat-num">${totalClicks}</div><div class="stat-label">Shop clicks</div></div>
         <div class="stat-card"><div class="stat-num">${ctr}%</div><div class="stat-label">Click rate</div></div>
       </div>
+
+      ${dailyHTML()}
 
       <div class="funnel-block">
         <div class="cat-head">The Funnel <span class="cat-sub">where people drop off</span></div>
