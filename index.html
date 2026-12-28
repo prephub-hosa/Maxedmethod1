@@ -61,9 +61,6 @@
   .title .thin{font-weight:600;color:var(--text-soft);}
   .subtitle{font-family:var(--font-body);font-size:15px;color:var(--text-soft);margin-top:24px;max-width:440px;line-height:1.6;}
   .amazon-note{font-family:var(--font-body);font-size:13px;color:var(--text-soft);margin-top:24px;max-width:460px;line-height:1.6;}
-  .guide-note{font-family:var(--font-body);font-size:13px;color:var(--text-dim);margin-top:10px;max-width:460px;line-height:1.6;}
-  .guide-note a{color:#B8935A;text-decoration:none;font-weight:600;border-bottom:1px solid rgba(184,147,90,.35);transition:border-color .15s;}
-  .guide-note a:hover{border-color:#B8935A;}
   .status-badge{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 14px;border:1px solid var(--line);border-radius:100px;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--text-soft);}
   /* the Vault's spot in the hero: one quiet row */
   .vault-card{display:flex;align-items:center;gap:10px;width:100%;max-width:500px;min-height:44px;margin-top:18px;padding:4px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--text-soft);text-align:left;font-family:var(--font-body);font-size:13px;line-height:1.3;cursor:pointer;transition:border-color .15s;}
@@ -172,9 +169,11 @@
   .duo-switch small{font-family:var(--font-mono);font-weight:400;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim);}
   .duo-switch b{font-size:18px;color:var(--text-soft);transition:transform .15s;}
   .duo-switch:hover b{transform:translateX(3px);}
-  .guide-card{margin:22px 0 0;border-color:rgba(201,161,90,.35);}
-  .guide-card em{font-style:normal;font-family:var(--font-body);font-weight:400;font-size:13px;letter-spacing:0;line-height:1.4;color:var(--text-soft);}
-  .guide-card b{color:#E3B871;}
+  /* Prime card at the bottom of every fit */
+  .prime-card{margin:22px 0 0;padding:16px;text-decoration:none;border-color:rgba(143,214,160,.4);box-sizing:border-box;}
+  .prime-card em{font-style:normal;font-family:var(--font-body);font-weight:400;font-size:13.5px;letter-spacing:0;line-height:1.45;color:var(--text-soft);}
+  .prime-card b{color:#8FD6A0;}
+  .prime-alt{display:block;width:100%;padding:14px 4px;background:none;border:0;cursor:pointer;text-align:left;font-family:var(--font-body);font-size:13.5px;color:#8FD6A0;text-decoration:underline;text-underline-offset:3px;}
   .pair-banner{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:400;display:flex;align-items:center;gap:14px;background:#F5F3ED;color:#111;font-family:var(--font-body);font-size:14px;font-weight:600;padding:12px 14px 12px 18px;border-radius:100px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.16,1,.3,1);max-width:calc(100% - 32px);}
   .pair-banner.show{transform:translate(-50%,0);}
   .pair-banner button{background:#111;color:#F5F3ED;border:none;border-radius:100px;padding:6px 12px;font-size:12px;font-weight:600;}
@@ -221,7 +220,7 @@
   /* ===== Vault (premium supporters) ===== */
   .tab-vault{color:#C9A15A !important;}
   .tab-vault.active{color:#E3B871 !important;border-bottom-color:#C9A15A !important;}
-  /* four tabs on a phone: tighten so Men / Women / Vault / Guidebook fit on one line */
+  /* four tabs on a phone: tighten so Men / Women / Vault / Cheatcode fit on one line */
   .tab{white-space:nowrap;}
   @media (max-width:560px){
     .tabbar{padding:8px 10px 0;}
@@ -272,9 +271,12 @@
   .vault-perks{list-style:none;margin:0 auto 18px;padding:0;width:fit-content;max-width:100%;text-align:left;font-family:var(--font-body);font-size:14.5px;line-height:1.5;color:var(--text);}
   .vault-perks li{padding:3px 0 3px 24px;position:relative;}
   .vault-perks li::before{content:"✦";position:absolute;left:0;color:#E3B871;}
+  .vault-guide{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 12px;text-align:left;background:rgba(201,161,90,.08);border:1px solid rgba(201,161,90,.35);border-radius:12px;font-family:var(--font-body);font-size:13px;line-height:1.45;color:var(--text-soft);}
+  .vault-guide img{flex:none;width:38px;height:50px;object-fit:contain;}
+  .vault-guide b{display:block;font-size:14px;color:#E3B871;}
   .vault-rise{margin:12px 0 4px;font-family:var(--font-body);font-size:14px;font-weight:600;color:#E3B871;}
   .form-note{font-family:var(--font-body);font-size:12px;line-height:1.5;color:var(--text-soft);margin:8px 0 12px;}
-  .form-note a,.foot-links a,.vault-modal-sub a,.gs-meta a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+  .form-note a,.foot-links a,.vault-modal-sub a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
   .foot-links a{display:inline-block;padding:6px 0;margin-right:18px;}
   .card-open{position:absolute;inset:0;z-index:1;background:none;border:0;padding:0;pointer-events:none;}
   .card-open:focus-visible{outline:3px solid #E3B871;outline-offset:-5px;}
@@ -550,147 +552,29 @@
     .fcp-note{font-size:10px;}
   }
 
-  /* ---- The Formula — guidebook sell ---- */
-  .guide-sell{margin:40px 0 0;padding:56px 28px;background:linear-gradient(180deg,#131210 0%,#0C0C0B 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-  .gs-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 500px;gap:24px;align-items:center;}
-  .gs-kick{font-family:var(--font-mono);font-size:10px;letter-spacing:.24em;color:#B8935A;text-transform:uppercase;margin-bottom:16px;}
-  .gs-title{font-family:var(--font-display);font-size:clamp(30px,4vw,44px);line-height:1.05;text-transform:uppercase;color:var(--text);margin:0 0 18px;font-weight:800;letter-spacing:-.01em;}
-  .gs-lead{font-family:var(--font-body);font-size:16px;line-height:1.6;color:var(--text-soft);margin:0 0 12px;max-width:520px;}
-  .gs-body{font-family:var(--font-body);font-size:14px;line-height:1.65;color:var(--text-dim);margin:0 0 22px;max-width:520px;}
-  .gs-sub{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-soft);margin:22px 0 8px;font-weight:500;}
-  .gs-list{list-style:none;margin:0 0 26px;padding:0;max-width:520px;}
-  .gs-list li{font-family:var(--font-body);font-size:13.5px;line-height:1.5;color:var(--text-dim);padding:7px 0 7px 20px;position:relative;border-bottom:1px solid rgba(255,255,255,.05);}
-  .gs-list li b{color:var(--text-soft);font-weight:600;}
-  .gs-list li:last-child{border-bottom:none;}
-  .gs-list li:before{content:"—";position:absolute;left:0;color:#B8935A;font-family:var(--font-mono);font-size:11px;}
-  .gs-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-  .gs-btn{
-    position:relative;display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:12px;
-    font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-    background:linear-gradient(135deg,#E8C88C 0%,#D4AF6E 50%,#E8C88C 100%);
-    color:#14120E;padding:16px 28px;border-radius:100px;text-decoration:none;
-    box-shadow:0 0 22px rgba(232,200,140,.34), 0 0 46px rgba(184,147,90,.20), 0 6px 18px rgba(0,0,0,.5);
-    animation:gs-btn-glow 3.2s ease-in-out infinite;
-    transition:transform .2s ease, box-shadow .25s ease, filter .25s ease;
-  }
-  .gs-btn:hover{
-    transform:translateY(-2px);
-    filter:brightness(1.08);
-    box-shadow:0 0 34px rgba(232,200,140,.6), 0 0 70px rgba(184,147,90,.36), 0 8px 22px rgba(0,0,0,.55);
-    animation-play-state:paused;
-  }
-  @keyframes gs-btn-glow{
-    0%,100%{box-shadow:0 0 20px rgba(232,200,140,.28), 0 0 40px rgba(184,147,90,.16), 0 6px 18px rgba(0,0,0,.5);}
-    50%{box-shadow:0 0 30px rgba(232,200,140,.5), 0 0 60px rgba(184,147,90,.3), 0 6px 18px rgba(0,0,0,.5);}
-  }
-  .gs-meta{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase;}
-
-  /* cover art — real transparent PNG. Treated as a hero object: floating, lit from behind
-     with a warm aura, and orbited by a few slow drifting motes. */
-  .gs-visual{display:flex;justify-content:center;flex-direction:column;align-items:center;}
-  .gs-cover-wrap{
-    position:relative;width:480px;max-width:100%;display:flex;justify-content:center;align-items:center;
-    padding:30px 0;
-  }
-  /* layered glow behind the book */
-  .gs-cover-wrap::before{
-    content:"";position:absolute;top:50%;left:50%;width:82%;height:70%;
-    transform:translate(-50%,-50%);
-    background:radial-gradient(ellipse at center, rgba(184,147,90,.34) 0%, rgba(184,147,90,.14) 42%, rgba(184,147,90,0) 72%);
-    filter:blur(34px);z-index:0;animation:gs-pulse 6s ease-in-out infinite;
-  }
-  /* tighter hot core so the edges of the book catch light */
-  .gs-cover-wrap::after{
-    content:"";position:absolute;top:52%;left:50%;width:52%;height:46%;
-    transform:translate(-50%,-50%);
-    background:radial-gradient(ellipse at center, rgba(255,214,150,.22) 0%, rgba(255,214,150,0) 70%);
-    filter:blur(26px);z-index:0;animation:gs-pulse 6s ease-in-out infinite reverse;
-  }
-  .gs-cover-img{
-    position:relative;z-index:2;width:100%;height:auto;display:block;
-    filter:drop-shadow(0 30px 44px rgba(0,0,0,.75)) drop-shadow(0 0 26px rgba(184,147,90,.28));
-    animation:gs-float 7s ease-in-out infinite;
-    transition:transform .4s cubic-bezier(.22,1,.36,1), filter .4s ease;
-  }
-  .gs-cover-wrap:hover .gs-cover-img{
-    transform:translateY(-10px) scale(1.045) rotate(-1deg);
-    filter:drop-shadow(0 40px 56px rgba(0,0,0,.8)) drop-shadow(0 0 40px rgba(184,147,90,.5));
-  }
-  @keyframes gs-float{
-    0%,100%{transform:translateY(0) rotate(0deg);}
-    50%{transform:translateY(-14px) rotate(.6deg);}
-  }
-  @keyframes gs-pulse{
-    0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1);}
-    50%{opacity:1;transform:translate(-50%,-50%) scale(1.09);}
-  }
-  /* drifting aura motes */
-  .gs-aura{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible;}
-  .gs-aura span{
-    position:absolute;border-radius:50%;
-    background:radial-gradient(circle, rgba(232,199,140,.9) 0%, rgba(184,147,90,0) 70%);
-    animation:gs-drift 9s ease-in-out infinite;
-  }
-  .gs-aura span:nth-child(1){width:7px;height:7px;top:16%;left:12%;animation-delay:0s;animation-duration:8s;}
-  .gs-aura span:nth-child(2){width:5px;height:5px;top:70%;left:8%;animation-delay:-2s;animation-duration:11s;}
-  .gs-aura span:nth-child(3){width:9px;height:9px;top:28%;right:9%;animation-delay:-4s;animation-duration:9.5s;}
-  .gs-aura span:nth-child(4){width:4px;height:4px;top:82%;right:16%;animation-delay:-1s;animation-duration:12s;}
-  .gs-aura span:nth-child(5){width:6px;height:6px;top:8%;right:26%;animation-delay:-5s;animation-duration:10s;}
-  .gs-aura span:nth-child(6){width:5px;height:5px;top:52%;left:4%;animation-delay:-3s;animation-duration:13s;}
-  @keyframes gs-drift{
-    0%,100%{transform:translate(0,0);opacity:.25;}
-    25%{opacity:.85;}
-    50%{transform:translate(10px,-22px);opacity:.5;}
-    75%{opacity:.8;}
-  }
-
-  @media (max-width:900px){
-    .guide-sell{padding:40px 22px;}
-    .gs-inner{grid-template-columns:1fr;gap:32px;}
-    .gs-visual{order:-1;}
-    .gs-cover-wrap{width:290px;padding:16px 0;}
-    .gs-title{font-size:28px;}
-    .gs-cta{width:100%;}
-    .gs-btn{width:100%;justify-content:center;}
-  }
-
-  /* expanded view inside the Guidebook tab */
-  #gridArea > .gs-inner{max-width:1180px;margin:0 auto;padding:44px 28px 56px;display:grid;grid-template-columns:1fr 500px;gap:24px;align-items:center;}
-  /* chapters as compact chips — the full list was a wall of text that pushed the buy
-     button below the fold. This shows the same scope in a fraction of the height. */
-  .gs-chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:24px 0;max-width:560px;}
-  .gs-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:12.5px;
-    color:var(--text-soft);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
-    padding:7px 12px;border-radius:100px;}
-  .gs-chip b{font-family:var(--font-mono);font-size:9px;color:#B8935A;font-weight:500;letter-spacing:.06em;}
-  /* The cover wrap carries padding + a big blurred glow, so a normal top margin drops the
-     stats miles below the book. Pull them back up so they sit right under it. */
-  .gs-stats{display:flex;gap:22px;margin-top:-18px;justify-content:center;position:relative;z-index:3;}
-  .gs-stats div{text-align:center;}
-  .gs-stats b{display:block;font-family:var(--font-display);font-size:20px;color:var(--text);font-weight:800;}
-  .gs-stats span{font-family:var(--font-mono);font-size:8px;letter-spacing:.14em;color:var(--text-dim);text-transform:uppercase;}
-  .gs-tab .gs-cta{margin-bottom:4px;}
-  .tab-guide{color:#B8935A !important;}
-  .tab-guide.active{color:var(--text) !important;}
-
-  @media (max-width:900px){
-    #gridArea > .gs-inner{grid-template-columns:1fr;gap:26px;padding:26px 22px 40px;}
-    #gridArea > .gs-inner .gs-visual{order:-1;}
-    .gs-chip{font-size:11.5px;padding:6px 10px;}
-    /* everything inside the tab view must obey the container, not its own desktop max-width —
-       these were overhanging the right edge by ~13px and clipping the button and chips */
-    #gridArea > .gs-inner,
-    #gridArea > .gs-inner *{min-width:0;}
-    #gridArea .gs-copy{width:100%;max-width:100%;overflow-wrap:anywhere;}
-    #gridArea .gs-list,
-    #gridArea .gs-chip-row,
-    #gridArea .gs-lead,
-    #gridArea .gs-body{max-width:100%;}
-    #gridArea .gs-cta{width:100%;flex-direction:column;align-items:stretch;gap:10px;}
-    #gridArea .gs-btn{width:100%;max-width:100%;justify-content:center;box-sizing:border-box;}
-    #gridArea .gs-meta{text-align:center;}
-    #gridArea .gs-title{font-size:26px;}
-  }
+  /* ---- Cheatcode tab (Amazon Prime trials) ---- */
+  .tab-cheat{position:relative;color:#8FD6A0 !important;}
+  .tab-cheat.active{color:#B4EBC1 !important;border-bottom-color:#8FD6A0 !important;}
+  .tab-cheat.flash:not(.active){animation:cheat-flash 1.8s ease-in-out infinite;}
+  @keyframes cheat-flash{0%,100%{color:#8FD6A0;text-shadow:none;}50%{color:#EAFFEF;text-shadow:0 0 14px rgba(143,214,160,.95),0 0 28px rgba(143,214,160,.6);}}
+  @media (prefers-reduced-motion:reduce){ .tab-cheat.flash:not(.active){animation:none;} }
+  .cheat{max-width:920px;margin:0 auto;padding:40px 22px 56px;font-family:var(--font-body);}
+  .cheat h2{font-family:var(--font-display);font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.02;letter-spacing:-.03em;margin:0 0 14px;color:var(--text);}
+  .cheat-lead{font-size:16px;line-height:1.6;color:var(--text-soft);max-width:560px;margin:0 0 26px;}
+  .cheat-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .cheat-card{display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:22px;}
+  .cheat-card.best{border-color:rgba(143,214,160,.55);}
+  .cheat-who{font-size:13.5px;color:var(--text-soft);margin:0 0 6px;}
+  .cheat-card.best .cheat-who{color:#8FD6A0;}
+  .cheat-card h3{font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-.02em;margin:0 0 12px;color:var(--text);}
+  .cheat-card ul{list-style:none;margin:0 0 20px;padding:0;font-size:14.5px;line-height:1.5;color:var(--text);}
+  .cheat-card li{position:relative;padding:4px 0 4px 22px;}
+  .cheat-card li::before{content:"✓";position:absolute;left:0;color:#8FD6A0;}
+  .cheat-btn{display:block;margin-top:auto;padding:15px 16px;border-radius:100px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;color:var(--text);border:1px solid var(--text-dim);}
+  .cheat-card.best .cheat-btn{background:#8FD6A0;border-color:#8FD6A0;color:#0C0C0B;}
+  .cheat-btn:hover{filter:brightness(1.12);}
+  .cheat-fine{font-size:12.5px;line-height:1.55;color:var(--text-soft);margin:20px 0 0;}
+  @media (max-width:640px){ .cheat{padding:26px 18px 44px;} .cheat-cards{grid-template-columns:1fr;} }
 
   /* ---- Roulette button ---- */
   .roulette-btn{display:inline-flex;align-items:center;gap:10px;margin:0 0 4px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--surface-2);color:var(--text);border:1px solid var(--line);padding:11px 20px;border-radius:100px;transition:background .15s, transform .15s;}
@@ -741,7 +625,7 @@
       <p class="amazon-note">Every piece links to Amazon, so you can check sizes, colors and today’s price in one place.</p>
       <div class="status-badge"><span class="status-dot"></span>Currently adding more outfits</div>
       <button class="vault-card" id="vaultNudge" type="button">
-        <span class="vc-title">✦ The Vault</span><span class="vc-sub" id="vcSub">Early-access and premium fits</span><span class="vc-go" id="vcGo">Open →</span>
+        <span class="vc-title">✦ The Vault</span><span class="vc-sub" id="vcSub">Hidden fits + the guidebook</span><span class="vc-go" id="vcGo">Open →</span>
       </button>
     </div>
     <div class="squad-banner" id="squadBanner">
@@ -796,7 +680,7 @@
       <button class="tab active" data-cat="men">Men</button>
       <button class="tab" data-cat="women">Women</button>
       <button class="tab tab-vault" data-cat="vault">✦ Vault</button>
-      <button class="tab tab-guide" data-cat="guide">Guidebook</button>
+      <button class="tab tab-cheat" data-cat="cheat">Cheatcode</button>
     </div>
     <span class="count" id="fitCount"></span>
   </div>
@@ -847,7 +731,6 @@
 <button class="fab" id="vaultFab" style="display:none;right:22px;bottom:192px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Vault Setup</button>
 <button class="fab" id="requestsFab" style="display:none;right:22px;bottom:236px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Requests</button>
 <button class="fab" id="supFab" style="display:none;right:22px;bottom:280px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Supporters</button>
-<button class="fab" id="guideFab" style="display:none;right:22px;bottom:324px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Guidebook</button>
 <div class="corner-mark">MAXEDMETHOD</div>
 
 <!-- Detail overlay -->
@@ -891,15 +774,16 @@
 <!-- Vault supporter gate modal -->
 <div class="modal-backdrop" id="vaultModal">
   <div class="modal-box vault-modal-box">
-    <h3 class="modal-title">✦ Get every Vault fit</h3>
+    <h3 class="modal-title">✦ The Vault + the guidebook</h3>
     <div class="vault-show">
       <figure class="vault-sample" id="vaultSample" hidden></figure>
       <div class="vault-peek" data-peek="4" aria-hidden="true"></div>
     </div>
     <ul class="vault-perks" id="vaultPerks"></ul>
-    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Unlock the Vault for $0.99</a>
+    <div class="vault-guide"><img src="https://i.postimg.cc/X7ZFgwNc/d4e03ead-fcc1-4a69-8dd0-3febb6953754.png" alt="" loading="lazy"><span><b>Plus The Formula, my PDF guidebook</b>Learn to build fits like these from your own closet.</span></div>
+    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Get both for $1.99</a>
     <p class="vault-rise" id="vaultRise" hidden></p>
-    <p class="vault-modal-sub">Pay by card or Cash App, $0.99 or more. Your code shows right after. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
+    <p class="vault-modal-sub">If my fits have helped you, this is the best way to support me. Card or Cash App, $1.99 or more. Your code and PDF show right after. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
     <button type="button" class="vault-link" id="vaultHaveCode" aria-expanded="false" aria-controls="vaultCodeRow">Already have a code?</button>
     <div class="vault-code-row" id="vaultCodeRow" hidden>
       <input type="text" id="vaultCodeInput" aria-label="Vault code" placeholder="Enter your code" autocomplete="off">
@@ -1133,15 +1017,15 @@ if(!myUid){
   let vaultCode = '';      // shared supporter code (owner-set, stored in settings)
   let supporterUrl = '';   // Stripe payment link for Vault access (owner-set)
   let topSupporters = [];  // [{name, amount}] owner-managed Hall of Supporters
-  const VAULT_PRICE = '$0.99';      // also set on the Stripe link: change both together
+  const VAULT_PRICE = '$1.99';      // Vault and guidebook together. Also set on the Stripe link: change both together
   let vaultNextPrice = '';          // set in Vault Setup to show a "Going up to … soon" note; blank hides it
-  // Guidebook (owner-set in the "Guidebook" admin button; these are the fallbacks)
-  let guideUrl   = 'https://buy.stripe.com/3cI8wQgG83zO1X69ac5Rm05';
-  let guidePrice = '$2.99';
-  // Stripe links from before the price drop. If one is still saved in settings, use the new one.
-  const OLD_VAULT_LINK = 'https://buy.stripe.com/eVq7sMgG8fiw0T27245Rm01';
-  const NEW_VAULT_LINK = 'https://buy.stripe.com/28EdRa89C3zO1X63PS5Rm04';
-  const OLD_GUIDE_LINK = 'https://buy.stripe.com/3cI7sMey0b2gdFOgCE5Rm00';
+  // Stripe links from when the Vault was sold alone. If one is still saved in settings, use the new one.
+  const OLD_VAULT_LINKS = ['https://buy.stripe.com/eVq7sMgG8fiw0T27245Rm01', 'https://buy.stripe.com/28EdRa89C3zO1X63PS5Rm04'];
+  const NEW_VAULT_LINK = 'https://buy.stripe.com/28E00kfC47Q459ieuw5Rm06';
+  // Amazon Prime trials (affiliate links). Amazon's rules don't allow asking people to use these to
+  // support the site, or giving anything in return for it. Keep that wording off the Prime parts.
+  const PRIME_LINK = 'https://link.amazon/B023WL5Xq';
+  const PRIME_YOUNG_LINK = 'https://link.amazon/B0hOdqhaL';
   let editingId = null; // id of fit currently being edited, null = new
   let itemDraft = [];
   let activeCat = 'men'; // which tab is showing
@@ -1175,7 +1059,7 @@ if(!myUid){
   function isUnsorted(fit){ return !STYLES.some(s => s.id === fit.style); }
   // Keep the style tabs in step with what's showing: men's/women's wording, which one is lit,
   // and the owner's Unsorted tab, which exists only while something is in it. The Vault and
-  // Guidebook have no style tabs, so they always go back to "All".
+  // Cheatcode have no style tabs, so they always go back to "All".
   function syncStyleTabs(){
     const hasTabs = activeCat === 'men' || activeCat === 'women';
     const unsorted = isAdmin ? fits.filter(isUnsorted).length : 0;
@@ -1477,15 +1361,11 @@ if(!myUid){
     document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.getAttribute('data-cat')===activeCat));
     syncStyleTabs();
 
-    // ---- Guidebook tab: swap the fit grid out for the guide, hide the fit-only controls ----
-    const isGuide = (activeCat === 'guide');
+    // ---- Cheatcode tab: swap the fit grid out for the Prime page, hide the fit-only controls ----
+    const isCheat = (activeCat === 'cheat');
     const countEl0 = document.getElementById('fitCount');
-    if(countEl0) countEl0.style.display = isGuide ? 'none' : '';
-    if(isGuide){
-      gridArea.innerHTML = guideSectionHTML();
-      wireGuideButtons();
-      return;
-    }
+    if(countEl0) countEl0.style.display = isCheat ? 'none' : '';
+    if(isCheat){ showCheatcode(); return; }
 
     let filtered = getFiltered();
     // saved-only view
@@ -1970,19 +1850,22 @@ if(!myUid){
       totalRow.innerHTML = rows;
       list.appendChild(totalRow);
     }
-    // The guidebook, offered last so it never sits above the Amazon links
-    if(guideUrl){
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'duo-switch guide-card';
-      card.innerHTML = `<img src="${GUIDE_COVER}" alt=""><span>Build fits like this yourself<em>Get the guide${guidePrice ? ` for ${escapeHtml(guidePrice)}` : ''}</em></span><b aria-hidden="true">→</b>`;
-      card.addEventListener('click', ()=>{
-        if(!isAdmin){ trackEvent('guideCardClicks'); trackEvent('guideTabViews'); }
-        closeDetail();
-        goToCategory('guide');
-      });
-      list.appendChild(card);
-    }
+    // The Prime trial, offered last so it never sits above the shop links
+    const prime = document.createElement('a');
+    prime.className = 'duo-switch prime-card';
+    prime.href = PRIME_LINK; prime.target = '_blank'; prime.rel = 'noopener sponsored';
+    prime.innerHTML = '<span>Skip the shipping fees<em>Try Amazon Prime free and get fast, free shipping on Prime items, plus movies, shows and music.</em></span><b aria-hidden="true">→</b>';
+    prime.addEventListener('click', ()=>{ if(!isAdmin) trackEvent('primeCardClicks'); });
+    const young = document.createElement('button');
+    young.type = 'button';
+    young.className = 'prime-alt';
+    young.textContent = '18 to 24, or a student? You can get 6 months free';
+    young.addEventListener('click', ()=>{
+      if(!isAdmin) trackEvent('cheatViews');
+      closeDetail();
+      goToCategory('cheat');
+    });
+    list.append(prime, young);
     if(!isAdmin) trackOpen(fit);
     const wasOpen = detailOverlay.classList.contains('open');
     detailOverlay.classList.add('open');
@@ -2046,7 +1929,6 @@ if(!myUid){
       document.getElementById('vaultFab').style.display = 'none';
       document.getElementById('requestsFab').style.display = 'none';
       document.getElementById('supFab').style.display = 'none';
-      document.getElementById('guideFab').style.display = 'none';
       pairingFrom = null; hidePairBanner();
       reqCache = null;
       loadOwnerAuth().then(o=> o.m.signOut(o.auth)).catch(()=>{});
@@ -2101,7 +1983,6 @@ if(!myUid){
       document.getElementById('vaultFab').style.display = 'block';
       document.getElementById('requestsFab').style.display = 'block';
       document.getElementById('supFab').style.display = 'block';
-      document.getElementById('guideFab').style.display = 'block';
       if(typeof updateReqBadge === 'function') updateReqBadge();
       passModal.classList.remove('open');
       render();
@@ -2446,8 +2327,6 @@ if(!myUid){
     const vaultGateViews = data.vaultGateViews || 0;
     const vaultUnlocks = data.vaultUnlocks || 0;
     const vaultViews = data.vaultViews || 0;
-    const guideTabViews = data.guideTabViews || 0;
-    const guideClicks = data.guideClicks || 0;
     const fitLinkOpens = data.fitLinkOpens || 0;
     const fitLinkCopies = data.fitLinkCopies || 0;
     // total opens across all fits
@@ -2577,9 +2456,10 @@ if(!myUid){
             <tr><td>Men's tab views</td><td class="num">${tabMenViews}</td></tr>
             <tr><td>Women's tab views</td><td class="num">${tabWomenViews}</td></tr>
             <tr><td>"Shop the whole fit" clicks</td><td class="num">${shopAllClicks}</td></tr>
-            <tr><td>Guidebook tab views</td><td class="num">${guideTabViews}</td></tr>
-            <tr><td>Guidebook card taps (under a fit)</td><td class="num">${data.guideCardClicks || 0}</td></tr>
-            <tr><td>"Get the guide" clicks</td><td class="num">${guideClicks}</td></tr>
+            <tr><td>Cheatcode tab views</td><td class="num">${data.cheatViews || 0}</td></tr>
+            <tr><td>Prime trial clicks (under a fit)</td><td class="num">${data.primeCardClicks || 0}</td></tr>
+            <tr><td>Prime trial clicks (Cheatcode tab)</td><td class="num">${data.primeTrialClicks || 0}</td></tr>
+            <tr><td>Young Adults trial clicks</td><td class="num">${data.primeYoungClicks || 0}</td></tr>
             <tr><td>Visits from a fit link (Pinterest etc.)</td><td class="num">${fitLinkOpens}</td></tr>
             <tr><td>Fit links copied by visitors</td><td class="num">${fitLinkCopies}</td></tr>
             <tr><td>"Shop his/her fit" duo taps</td><td class="num">${data.duoSwitches || 0}</td></tr>
@@ -2860,7 +2740,7 @@ if(!myUid){
       activeCat = cat;
       if(!isAdmin){
         if(cat === 'vault') trackEvent('vaultViews');
-        else if(cat === 'guide') trackEvent('guideTabViews');
+        else if(cat === 'cheat') trackEvent('cheatViews');
         else trackTabView(cat);
       }
       render();
@@ -2876,78 +2756,47 @@ if(!myUid){
     });
   });
 
-  // ---------- guidebook tab ----------
-  const GUIDE_COVER = 'https://i.postimg.cc/X7ZFgwNc/d4e03ead-fcc1-4a69-8dd0-3febb6953754.png';
-
-  // Sell the SKILL, not the inventory. Listing "20 outfits" makes it read like a lookbook —
-  // the actual product is that you stop needing one.
-  function guideSectionHTML(){
-    const bullets = [
-      '<b>How to decide, in what order</b> — so getting dressed stops being a guessing game',
-      '<b>Why some colours work and others fight</b> — you\'ll spot it in seconds, not minutes',
-      '<b>What actually makes a fit look expensive</b> — it\'s never the price tag',
-      '<b>How to read your own closet</b> — and build from what\'s already in it',
-      '<b>What to buy next, and what to skip</b> — stop wasting money on pieces you won\'t wear'
-    ];
-    const chips = [
-      ['20','Worked examples'], ['05','Decisions'], ['06','Colour lanes'], ['07','Day rotation']
-    ];
-    const label = guidePrice ? `Get the guide — ${escapeHtml(guidePrice)}` : 'Get the guide';
-    return `
-      <div class="gs-inner gs-tab">
-        <div class="gs-copy">
-          <div class="gs-kick">The guidebook</div>
-          <h2 class="gs-title">Stop copying<br>fits. Start<br>building them.</h2>
-          <p class="gs-lead">Anyone can copy an outfit off their feed. This teaches you the thinking underneath it — so you can build your own, from your own closet, without needing anyone's inspo again.</p>
-          <div class="gs-cta">
-            <a class="gs-btn" data-guide-btn href="${escapeAttr(guideUrl || '#')}" target="_blank" rel="noopener">${label}</a>
-            <span class="gs-meta">Instant PDF download · <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></span>
+  // ---------- Cheatcode tab ----------
+  // The tab glows until this visitor has opened it once.
+  const cheatTab = document.querySelector('.tab-cheat');
+  try{ if(localStorage.getItem('mm-cheat') !== '1') cheatTab.classList.add('flash'); }catch(e){}
+  function showCheatcode(){
+    cheatTab.classList.remove('flash');
+    try{ localStorage.setItem('mm-cheat','1'); }catch(e){}
+    const appTip = IN_APP ? `<div class="app-tip"><b>You’re inside ${IN_APP}.</b> Tap the menu in the corner and choose <b>Open in browser</b> first, so you can sign in to Amazon.</div>` : '';
+    gridArea.innerHTML = `
+      <section class="cheat">
+        <h2>Stop paying<br>for shipping.</h2>
+        <p class="cheat-lead">You find the perfect fit, then shipping shows up and you close the tab. We’ve all done it. Start a free Prime trial before you order, and Prime items ship free.</p>
+        ${appTip}
+        <div class="cheat-cards">
+          <div class="cheat-card best">
+            <p class="cheat-who">18 to 24, or a college student</p>
+            <h3>6 months free</h3>
+            <ul>
+              <li>The same main perks as regular Prime</li>
+              <li>Fast, free shipping on Prime items</li>
+              <li>Prime Video, music and Prime-only deals</li>
+              <li>Half the price of regular Prime if you keep it</li>
+            </ul>
+            <a class="cheat-btn" data-prime="primeYoungClicks" href="${PRIME_YOUNG_LINK}" target="_blank" rel="noopener sponsored">Get my 6 months</a>
           </div>
-          <div class="gs-chip-row">
-            ${chips.map(([n,t])=>`<span class="gs-chip"><b>${n}</b>${t}</span>`).join('')}
-          </div>
-          <h3 class="gs-sub">What you'll actually learn</h3>
-          <ul class="gs-list">${bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
-          <p class="gs-body">You already own decent clothes. The problem was never the clothes — it's that nobody ever taught you how the pieces are supposed to talk to each other. Once you can see the five decisions happening in every fit that stops your scroll, you can run them yourself. That's the whole point: <b>you stop needing me.</b></p>
-        </div>
-        <div class="gs-visual">
-          <div class="gs-cover-wrap">
-            <div class="gs-aura"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            <img class="gs-cover-img" src="${GUIDE_COVER}" alt="The Formula — MaxedMethod guidebook">
-          </div>
-          <div class="gs-stats">
-            <div><b>05</b><span>Decisions</span></div>
-            <div><b>20</b><span>Examples</span></div>
-            <div><b>PDF</b><span>Instant</span></div>
+          <div class="cheat-card">
+            <p class="cheat-who">Everyone else</p>
+            <h3>Free Prime trial</h3>
+            <ul>
+              <li>Fast, free shipping on Prime items</li>
+              <li>Movies, shows and live sports on Prime Video</li>
+              <li>Music and free ebooks</li>
+              <li>Prime-only deals</li>
+            </ul>
+            <a class="cheat-btn" data-prime="primeTrialClicks" href="${PRIME_LINK}" target="_blank" rel="noopener sponsored">Try Prime free</a>
           </div>
         </div>
-      </div>`;
+        <p class="cheat-fine">For new Prime members. You can cancel anytime. The 6-month trial is for US accounts, and Amazon checks your age or student status. As an Amazon Associate I earn from qualifying purchases.</p>
+      </section>`;
+    gridArea.querySelectorAll('[data-prime]').forEach(a=> a.addEventListener('click', ()=>{ if(!isAdmin) trackEvent(a.getAttribute('data-prime')); }));
   }
-  function wireGuideButtons(){
-    document.querySelectorAll('[data-guide-btn]').forEach(btn=>{
-      if(btn.dataset.wired) return;
-      btn.dataset.wired = '1';
-      btn.addEventListener('click', ()=>{ if(!isAdmin) trackEvent('guideClicks'); });
-    });
-  }
-  // owner: set the guidebook link + price shown on the button
-  (function initGuideSetup(){
-    const gf = document.getElementById('guideFab');
-    if(!gf) return;
-    gf.addEventListener('click', async ()=>{
-      const url = prompt('Guidebook payment link from Stripe (where the "Get the guide" button goes):', guideUrl || '');
-      if(url === null) return;
-      const price = prompt('Price shown on the button (e.g. $2.99 — leave blank to hide):', guidePrice || '');
-      if(price === null) return;
-      const u = url.trim();
-      if(u && !/^https?:\/\//i.test(u)){ alert('That link needs to start with https://'); return; }
-      guideUrl = u;
-      guidePrice = price.trim();
-      if(activeCat === 'guide') render();
-      try{ await setDoc(SETTINGS_DOC, { guideUrl, guidePrice }, { merge:true }); gf.textContent = 'Guidebook ✓'; }
-      catch(e){ alert('Could not save the guidebook link — try again.'); }
-    });
-  })();
   // ---------- hero squad → jump to that gender's fits ----------
   function goToCategory(cat){
     if(cat && cat !== activeCat){
@@ -3196,18 +3045,12 @@ if(!myUid){
       const d = snap.exists() ? snap.data() : {};
       pricesHidden = !!d.hidePrices;
       vaultCode = (d.vaultCode || '').trim();
-      supporterUrl = d.supporterUrl === OLD_VAULT_LINK ? NEW_VAULT_LINK : (d.supporterUrl || '');
+      supporterUrl = OLD_VAULT_LINKS.includes(d.supporterUrl) ? NEW_VAULT_LINK : (d.supporterUrl || '');
       topSupporters = Array.isArray(d.topSupporters) ? d.topSupporters : [];
-      if(d.guideUrl !== OLD_GUIDE_LINK){   // an old link comes with the old price, so skip both
-        if(typeof d.guideUrl === 'string' && d.guideUrl.trim()) guideUrl = d.guideUrl.trim();
-        if(typeof d.guidePrice === 'string') guidePrice = d.guidePrice.trim();
-      }
       if(typeof d.vaultNextPrice === 'string') vaultNextPrice = d.vaultNextPrice;
       syncVaultHype();
       applyVaultSupportLink();
       renderSupporters();
-      // settings can land after the catalog — refresh what's on screen if it depends on them
-      if(fits.length && activeCat === 'guide') render();
     }catch(e){ pricesHidden = false; }
     applyPriceVisibility();
   })();
@@ -3284,7 +3127,7 @@ if(!myUid){
   function syncVaultHype(){
     const inside = fits.filter(f=> f.vault), open = vaultUnlocked && !isAdmin, rise = open ? '' : vaultNextPrice;
     const has = tag => inside.some(f=> vaultHasTag(f, tag));
-    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new' : 'Early-access and premium fits';
+    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new' : 'Hidden fits + the guidebook';
     document.getElementById('vcGo').textContent = open ? 'Open →' : `${VAULT_PRICE} →`;
     document.getElementById('vaultPerks').innerHTML = [
       '<b>Early-access and premium fits</b> hidden from the rest of the site',
