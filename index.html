@@ -1237,7 +1237,7 @@ if(!myUid){
       if(cached){
         const parsed = JSON.parse(cached);
         if(Array.isArray(parsed) && parsed.length){
-          fits = parsed;
+          fits = numberFits(parsed, {}).fits;
           render();
           paintedFromCache = true;
           handleDeepLink(false);
@@ -1249,7 +1249,8 @@ if(!myUid){
     try{
       const snap = await getDoc(CATALOG_DOC);
       if(snap.exists()){
-        fits = snap.data().fits || [];
+        const n = numberFits(snap.data().fits || [], snap.data().lastNums);
+        fits = n.fits; lastNums = n.last;
       } else {
         fits = [{
           id: uid(),
@@ -1306,10 +1307,53 @@ if(!myUid){
     openDetail(fit);
   }
 
+  // ---------- FIT numbers ----------
+  // A number is stored on the fit (fit.nums) and never changes or gets reused, so a video can say
+  // "Fit 42" for good. Men's, women's and the Vault each count up on their own. lastNums is the
+  // highest number each has handed out, so deleting the newest fit doesn't free up its number.
+  let lastNums = {};
+  function numGroup(f){ return f.vault ? 'vault' : catOf(f); }
+  function fitNum(f){ return (f.nums && f.nums[numGroup(f)]) || 0; }
+  // Number whatever has none yet, starting from the bottom of the list, where the oldest are.
+  function numberFits(list, last){
+    const top = { ...last }, out = list.slice();
+    let added = false;
+    out.forEach(f=> Object.keys(f.nums || {}).forEach(g=>{ top[g] = Math.max(top[g] || 0, f.nums[g]); }));
+    for(let k = out.length - 1; k >= 0; k--){
+      const f = out[k], g = numGroup(f);
+      if(fitNum(f)) continue;
+      top[g] = (top[g] || 0) + 1;
+      out[k] = { ...f, nums: { ...f.nums, [g]: top[g] } };
+      added = true;
+    }
+    return { fits: out, last: top, added };
+  }
+  // Newest goes first in its own section.
+  function insertTop(f){
+    const at = fits.findIndex(x=> numGroup(x) === numGroup(f));
+    if(at === -1) fits.push(f); else fits.splice(at, 0, f);
+  }
+  // Runs when the owner signs in: saves the numbers of any fits that don't have one stored yet.
+  // Works from a fresh copy, so an old tab can't overwrite newer fits.
+  async function lockFitNumbers(){
+    try{
+      const snap = await getDoc(CATALOG_DOC);
+      if(!snap.exists()) return;
+      const d = snap.data(), n = numberFits(d.fits || [], d.lastNums);
+      if(n.added) await setDoc(CATALOG_DOC, { fits: n.fits, lastNums: n.last });
+      fits = n.fits; lastNums = n.last;
+      try{ localStorage.setItem(CACHE_KEY, JSON.stringify(fits)); }catch(e){}
+      if(n.added) alertBox('Fit numbers locked ✓');
+    }catch(e){ console.error('Could not lock fit numbers', e); /* the next save stores them */ }
+  }
+
   async function saveFits(retryCount){
     retryCount = retryCount || 0;
     try{
-      await setDoc(CATALOG_DOC, { fits });
+      const n = numberFits(fits, lastNums);
+      fits = n.fits;   // before the wait, so a change made while it saves isn't lost
+      await setDoc(CATALOG_DOC, { fits: n.fits, lastNums: n.last });
+      lastNums = n.last;
       try{ localStorage.setItem(CACHE_KEY, JSON.stringify(fits)); }catch(e){}
       return true;
     }catch(e){
@@ -1467,14 +1511,6 @@ if(!myUid){
       creatorsPickId = filtered[(weekPeriod * 3 + 1) % filtered.length].f.id;
     }
 
-    // FIT numbers count up from the oldest, so the newest fit (first in the list) has the highest.
-    // They come from the whole Men, Women or Vault list, so a fit keeps its number in every style tab.
-    const numGroup = f => f.vault ? 'vault' : catOf(f);
-    const fitNums = {}, counted = {};
-    for(let k = fits.length - 1; k >= 0; k--){
-      const g = numGroup(fits[k]);
-      fitNums[fits[k].id] = counted[g] = (counted[g] || 0) + 1;
-    }
     filtered.forEach((entry, i) => {
       const fit = entry.f;
       const isTeaser = fit.vault && activeCat !== 'vault' && activeStyle !== 'none';
@@ -1532,7 +1568,7 @@ if(!myUid){
         <img class="fit-cover" src="${escapeAttr(fit.cover)}" alt="${escapeAttr(fit.title)}" onerror="this.style.background='#201F1D'">
         ${badgeStack}
         <div class="fit-card-footer">
-          <span class="fit-tag">FIT ${String(fitNums[fit.id]).padStart(2,'0')}${activeStyle === 'none' ? (catOf(fit) === 'women' ? ' · WOMEN' : ' · MEN') + (fit.vault ? ' · VAULT' : '') : ''}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
+          <span class="fit-tag">FIT ${String(fitNum(fit)).padStart(2,'0')}${activeStyle === 'none' ? (catOf(fit) === 'women' ? ' · WOMEN' : ' · MEN') + (fit.vault ? ' · VAULT' : '') : ''}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
           <div class="fit-shop-cue">Shop ${itemCount} ${itemCount === 1 ? 'piece' : 'pieces'} <span class="arr">→</span></div>
         </div>
         ${!isAdmin ? `
@@ -1985,6 +2021,7 @@ if(!myUid){
       document.getElementById('supFab').style.display = 'block';
       if(typeof updateReqBadge === 'function') updateReqBadge();
       passModal.classList.remove('open');
+      await lockFitNumbers();
       render();
       showAddFitShortcut();
   }
@@ -2258,13 +2295,11 @@ if(!myUid){
     if(editingId){
       const idx = fits.findIndex(f=>f.id===editingId);
       fits[idx] = { ...fits[idx], ...fitData }; // cat now explicitly comes from the toggle, so corrections stick
+      // moved to a section it has no number in (out of the Vault, say): it's the newest there
+      if(!fitNum(fits[idx])) insertTop(fits.splice(idx, 1)[0]);
     } else {
       const newFit = { id: uid(), created: Date.now(), ...fitData };
-      // insert at the TOP of this fit's category — it gets the highest FIT number and everything
-      // else in that section shifts down, instead of getting buried at the end
-      const insertAt = fits.findIndex(f => (f.cat || 'men') === newFit.cat);
-      if(insertAt === -1) fits.push(newFit);       // first fit in this category — nothing to insert before
-      else fits.splice(insertAt, 0, newFit);
+      insertTop(newFit);
       if(!styleMatches(newFit)) activeStyle = 'all'; // so the new fit is on screen after saving
     }
     const ok = await saveFits();
@@ -2693,10 +2728,7 @@ if(!myUid){
 
     const prevFits = fits.map(f=>({...f}));
     // each lands at the top of its own category, in the order pasted
-    newFits.slice().reverse().forEach(f=>{
-      const at = fits.findIndex(x => catOf(x) === f.cat);
-      if(at === -1) fits.push(f); else fits.splice(at, 0, f);
-    });
+    newFits.slice().reverse().forEach(insertTop);
     const ok = await saveFits();
     if(!ok){
       fits = prevFits;
