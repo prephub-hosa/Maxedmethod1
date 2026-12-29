@@ -248,24 +248,21 @@
   .vault-modal-sub{font-family:var(--font-body);font-size:13.5px;line-height:1.55;color:var(--text-soft);margin:0 0 20px;}
   .vault-modal-sub .vault-price{color:#E3B871;font-weight:700;}
   .vault-modal-sub b{color:var(--text);font-weight:700;}
-  /* one real fit in full, the rest blurred beside it */
-  .vault-show{display:flex;justify-content:center;gap:8px;margin:0 0 16px;}
-  .vault-sample{position:relative;margin:0;width:168px;height:224px;flex:none;border-radius:12px;overflow:hidden;border:1px solid #E3B871;background:#1A1815;}
-  .vault-sample[hidden],.vault-code-row[hidden]{display:none;}
-  .vault-sample img{display:block;width:100%;height:100%;object-fit:cover;}
-  .vault-sample figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 10px;background:linear-gradient(transparent,rgba(6,6,5,.92) 55%);font-size:12px;line-height:1.35;color:#F5F3ED;text-align:left;}
-  .vault-sample figcaption b{display:block;color:#E3B871;}
-  .vault-modal-box .vault-peek{display:grid;grid-template-columns:repeat(2,64px);grid-auto-rows:108px;gap:8px;}
+  /* a row of hidden fits, blurred and gold, that fades out at both ends */
+  .vault-code-row[hidden]{display:none;}
+  .vault-modal-box .vault-peek{justify-content:center;gap:8px;margin:0 -28px 18px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);}
   .vault-modal-box .vault-peek:empty{display:none;}
-  .vault-modal-box .vault-peek span{width:auto;height:auto;}
+  .vault-modal-box .vault-peek span{position:relative;flex:none;width:96px;height:140px;}
   .vault-modal-box .vault-peek span+span{margin-left:0;}
+  .vault-modal-box .vault-peek img{filter:blur(11px) sepia(.75) saturate(1.5) brightness(.62);transform:scale(1.35);}
+  .vault-modal-box .vault-peek span::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#E3B871;text-shadow:0 0 16px rgba(201,161,90,.8);background:radial-gradient(circle at center,rgba(201,161,90,.28),rgba(12,12,11,.25));}
   .vault-modal-box .vault-support-btn{display:block;width:100%;padding:16px;font-size:14px;text-align:center;}
   .vault-modal-box .vault-modal-sub{margin:8px 0 2px;font-size:12.5px;}
   .vault-link.vault-link-quiet{color:var(--text-dim);text-shadow:none;font-size:12px;}
   @media (max-width:640px){
     .vault-modal-box{padding:24px 18px 18px;}
-    .vault-sample{width:144px;height:192px;}
-    .vault-modal-box .vault-peek{grid-auto-rows:92px;}
+    .vault-modal-box .vault-peek{margin:0 -18px 16px;}
+    .vault-modal-box .vault-peek span{width:88px;height:128px;}
     .vault-perks{font-size:13.5px;margin-bottom:14px;}
   }
   .vault-perks{list-style:none;margin:0 auto 18px;padding:0;width:fit-content;max-width:100%;text-align:left;font-family:var(--font-body);font-size:14.5px;line-height:1.5;color:var(--text);}
@@ -775,10 +772,7 @@
 <div class="modal-backdrop" id="vaultModal">
   <div class="modal-box vault-modal-box">
     <h3 class="modal-title">✦ The Vault + the guidebook</h3>
-    <div class="vault-show">
-      <figure class="vault-sample" id="vaultSample" hidden></figure>
-      <div class="vault-peek" data-peek="4" aria-hidden="true"></div>
-    </div>
+    <div class="vault-peek" data-peek="7" aria-hidden="true"></div>
     <ul class="vault-perks" id="vaultPerks"></ul>
     <div class="vault-guide"><img src="https://i.postimg.cc/X7ZFgwNc/d4e03ead-fcc1-4a69-8dd0-3febb6953754.png" alt="" loading="lazy"><span><b>Plus The Formula, my PDF guidebook</b>Learn to build fits like these from your own closet.</span></div>
     <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Get both for $1.99</a>
@@ -1473,7 +1467,14 @@ if(!myUid){
       creatorsPickId = filtered[(weekPeriod * 3 + 1) % filtered.length].f.id;
     }
 
-    let fitNum = 0; // FIT label counter — only real fits get a number, teasers don't consume one
+    // FIT numbers count up from the oldest, so the newest fit (first in the list) has the highest.
+    // They come from the whole Men, Women or Vault list, so a fit keeps its number in every style tab.
+    const numGroup = f => f.vault ? 'vault' : catOf(f);
+    const fitNums = {}, counted = {};
+    for(let k = fits.length - 1; k >= 0; k--){
+      const g = numGroup(fits[k]);
+      fitNums[fits[k].id] = counted[g] = (counted[g] || 0) + 1;
+    }
     filtered.forEach((entry, i) => {
       const fit = entry.f;
       const isTeaser = fit.vault && activeCat !== 'vault' && activeStyle !== 'none';
@@ -1527,12 +1528,11 @@ if(!myUid){
         grid.appendChild(card);
         return;
       }
-      fitNum++;
       card.innerHTML = `
         <img class="fit-cover" src="${escapeAttr(fit.cover)}" alt="${escapeAttr(fit.title)}" onerror="this.style.background='#201F1D'">
         ${badgeStack}
         <div class="fit-card-footer">
-          <span class="fit-tag">FIT ${String(fitNum).padStart(2,'0')}${activeStyle === 'none' ? (catOf(fit) === 'women' ? ' · WOMEN' : ' · MEN') + (fit.vault ? ' · VAULT' : '') : ''}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
+          <span class="fit-tag">FIT ${String(fitNums[fit.id]).padStart(2,'0')}${activeStyle === 'none' ? (catOf(fit) === 'women' ? ' · WOMEN' : ' · MEN') + (fit.vault ? ' · VAULT' : '') : ''}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
           <div class="fit-shop-cue">Shop ${itemCount} ${itemCount === 1 ? 'piece' : 'pieces'} <span class="arr">→</span></div>
         </div>
         ${!isAdmin ? `
@@ -2260,7 +2260,7 @@ if(!myUid){
       fits[idx] = { ...fits[idx], ...fitData }; // cat now explicitly comes from the toggle, so corrections stick
     } else {
       const newFit = { id: uid(), created: Date.now(), ...fitData };
-      // insert at the TOP of this fit's category — it becomes Fit 01 and everything
+      // insert at the TOP of this fit's category — it gets the highest FIT number and everything
       // else in that section shifts down, instead of getting buried at the end
       const insertAt = fits.findIndex(f => (f.cat || 'men') === newFit.cat);
       if(insertAt === -1) fits.push(newFit);       // first fit in this category — nothing to insert before
@@ -3138,21 +3138,8 @@ if(!myUid){
     const note = document.getElementById('vaultRise');
     note.hidden = !rise; note.textContent = `Going up to ${rise} soon`;
     const covers = inside.map(f=> f.cover).filter(Boolean);
-    // One fit shows in full so people can see what they're buying: the newest teased one in the
-    // section they're browsing. Fits kept off the public tabs never show here.
-    const shown = inside.filter(f=> f.teasePublic && f.cover);
-    const sample = shown.find(f=> catOf(f) === (activeCat === 'women' ? 'women' : 'men')) || shown[0];
-    const fig = document.getElementById('vaultSample');
-    fig.hidden = !sample;
-    if(sample && fig.getAttribute('data-shown') !== sample.id){
-      fig.setAttribute('data-shown', sample.id);
-      const n = (sample.items||[]).filter(it=> it.url).length;
-      fig.innerHTML = `<img src="${escapeAttr(sample.cover)}" alt="One of the outfits in the Vault">` +
-        `<figcaption><b>Inside the Vault</b>${n > 1 ? `All ${n} pieces linked` : 'Every piece linked'}</figcaption>`;
-      fig.querySelector('img').addEventListener('error', ()=>{ fig.hidden = true; });
-    }
     document.querySelectorAll('.vault-peek').forEach(el=>{
-      const want = covers.filter(c=> !sample || c !== sample.cover).slice(0, +el.getAttribute('data-peek'));
+      const want = covers.slice(0, +el.getAttribute('data-peek'));
       if(el.getAttribute('data-shown') === want.join()) return;   // render() runs often: don't reload pictures
       el.setAttribute('data-shown', want.join());
       el.innerHTML = want.map(c=> `<span><img src="${escapeAttr(c)}" alt="" onerror="this.remove()"></span>`).join('');
