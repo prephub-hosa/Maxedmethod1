@@ -1333,7 +1333,6 @@ if(!myUid){
           fits = numberFits(parsed, {}).fits;
           render();
           paintedFromCache = true;
-          handleDeepLink(false);
         }
       }
     }catch(e){ /* ignore cache errors */ }
@@ -1365,24 +1364,25 @@ if(!myUid){
       if(!paintedFromCache){
         gridArea.innerHTML = '<div class="empty-state"><h2 class="title">Could not load</h2><p>Check your connection and refresh.</p></div>';
       }
-      handleDeepLink(true);
+      handleDeepLink();
       return; // keep showing cached data if the network failed
     }
     render();
-    handleDeepLink(true);
+    // A fit opened from the saved copy may have been locked since.
+    const shown = currentDetailFitId && fits.find(f=> f.id === currentDetailFitId);
+    if(shown && shown.vault && !vaultUnlocked && !isAdmin){ closeDetail(); openVault(shown); }
+    handleDeepLink();
   }
 
-  // Open the fit named in ?fit=… — runs after the cached paint and again after the fresh
-  // load (a cached catalog can be missing a brand-new fit). `final` = last chance to find it.
-  function handleDeepLink(final){
+  // Open the fit named in ?fit=…. Waits for the fresh catalog: the copy saved in the browser can be
+  // from before a fit was locked, and would open it for free.
+  function handleDeepLink(){
     if(deepLinkDone) return;
     const fit = fits.find(f=> f.id === DEEP_FIT);
     if(!fit){
-      if(final){
-        deepLinkDone = true;
-        // fit was removed — drop the param so the address bar isn't lying, show the shop
-        try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
-      }
+      deepLinkDone = true;
+      // fit was removed — drop the param so the address bar isn't lying, show the shop
+      try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
       return;
     }
     deepLinkDone = true;
