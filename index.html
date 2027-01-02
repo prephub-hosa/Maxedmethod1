@@ -62,18 +62,84 @@
   .subtitle{font-family:var(--font-body);font-size:15px;color:var(--text-soft);margin-top:24px;max-width:440px;line-height:1.6;}
   .amazon-note{font-family:var(--font-body);font-size:13px;color:var(--text-soft);margin-top:24px;max-width:460px;line-height:1.6;}
   .status-badge{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 14px;border:1px solid var(--line);border-radius:100px;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--text-soft);}
-  /* the Vault's spot in the hero: one quiet row */
-  .vault-card{display:flex;align-items:center;gap:10px;width:100%;max-width:500px;min-height:44px;margin-top:18px;padding:4px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--text-soft);text-align:left;font-family:var(--font-body);font-size:13px;line-height:1.3;cursor:pointer;transition:border-color .15s;}
-  .vault-card:hover{border-color:var(--text-dim);}
-  .vc-title{flex:none;font-weight:600;color:#E3B871;}
-  .vc-sub{flex:1;min-width:0;}
-  .vc-go{flex:none;color:var(--text);white-space:nowrap;}
-  /* real Vault covers, blurred */
-  .vault-peek{display:flex;flex:none;}
-  .vault-peek:empty{display:none;}
-  .vault-peek span{display:block;width:58px;height:82px;border-radius:9px;overflow:hidden;border:1px solid rgba(227,184,113,.55);background:#1A1815;}
-  .vault-peek span+span{margin-left:-26px;}
-  .vault-peek img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.8);transform:scale(1.2);}
+  /* the Vault's spot in the hero: a gold bar with a light that sweeps across it */
+  .vault-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;width:100%;max-width:560px;min-height:92px;margin-top:22px;padding:14px 18px 14px 16px;border:1px solid #C9A15A;border-radius:18px;text-align:left;font-family:var(--font-body);color:var(--text);cursor:pointer;
+    background:radial-gradient(120% 160% at 0% 50%,rgba(227,184,113,.30),rgba(227,184,113,.06) 55%,rgba(12,12,11,0)),#15120C;
+    box-shadow:0 0 0 1px rgba(227,184,113,.16),0 0 44px rgba(201,161,90,.24);transition:transform .2s ease,box-shadow .25s ease;}
+  .vault-card::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,236,196,.28),transparent);animation:vt-sweep 5.5s ease-in-out infinite;pointer-events:none;}
+  .vault-card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(227,184,113,.4),0 0 64px rgba(201,161,90,.4);}
+  @keyframes vt-sweep{0%,55%{left:-40%;}100%{left:120%;}}
+  .vc-fan{flex:none;display:flex;padding-left:4px;}
+  .vc-fan:empty{display:none;}
+  .vc-fan span{width:44px;height:62px;border-radius:7px;overflow:hidden;border:1px solid #D9B06B;background:#1A1815;box-shadow:0 6px 14px rgba(0,0,0,.5);transform:rotate(-9deg);}
+  .vc-fan span+span{margin-left:-24px;transform:none;position:relative;}
+  .vc-fan span+span+span{transform:rotate(9deg);}
+  .vc-fan img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(1.5px) grayscale(1) contrast(1.15);}
+  .vc-fan span{position:relative;}
+  .vc-fan span::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,#FFE3A6,#D49A45 55%,#7A4F16);mix-blend-mode:multiply;}
+  .vc-text{flex:1;min-width:0;}
+  .vc-title{display:block;font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1;letter-spacing:-.02em;}
+  .vc-sub{display:block;margin-top:6px;font-size:13.5px;line-height:1.35;color:#D8CDB8;}
+  .vc-go{flex:none;padding:12px 18px;border-radius:100px;background:linear-gradient(180deg,#F3D9A4,#D4A95F);color:#14120E;font-weight:700;font-size:15px;white-space:nowrap;}
+  .gold-text{background:linear-gradient(100deg,#C9974A 0%,#F7E3B5 28%,#D9AE66 50%,#FFF1CF 72%,#C9974A 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:vt-gold 9s linear infinite alternate;}
+  @keyframes vt-gold{from{background-position:0% 0;}to{background-position:100% 0;}}
+  @media (max-width:400px){ .vault-card{gap:12px;padding:12px;} .vc-title{font-size:25px;} .vc-go{padding:11px 14px;font-size:14px;} .vc-fan span{width:38px;height:54px;} .vc-sub{font-size:12.5px;} }
+
+  /* ---- the Vault tab before it's unlocked ---- */
+  .vt{position:relative;overflow:hidden;font-family:var(--font-body);color:var(--text);padding:34px 22px 0;text-align:center;background:radial-gradient(70% 560px at 50% 250px,rgba(201,161,90,.30),rgba(201,161,90,.08) 55%,transparent 78%);}
+  .vt h2{font-family:var(--font-display);font-weight:800;font-size:clamp(38px,8.2vw,96px);line-height:.94;letter-spacing:-.035em;text-transform:uppercase;text-wrap:balance;margin:0 auto;padding-bottom:.06em;max-width:17ch;}
+  .vt-lead{font-size:17px;line-height:1.5;color:#DDD3C0;max-width:34em;margin:14px auto 0;text-wrap:pretty;}
+  .vt-back{display:inline-block;margin:0 0 14px;padding:10px 4px;background:none;border:0;color:var(--text-soft);font-size:14px;text-decoration:underline;text-underline-offset:3px;}
+  /* the turning ring of hidden fits. --w is a card's width, --k how far out the cards sit. */
+  .vt-stage{--w:226px;--h:calc(var(--w)*1.42);position:relative;height:calc(var(--h)*1.16);margin:14px -22px 18px;perspective:1300px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);}
+  .vt-tilt{position:absolute;left:50%;top:calc(50% - var(--w)*var(--k)*.095);transform-style:preserve-3d;transform:translateZ(calc(var(--w)*var(--k)*-1)) rotateX(-6deg);}
+  .vt-ring{transform-style:preserve-3d;animation:vt-turn 38s linear infinite;}
+  @keyframes vt-turn{to{transform:rotateY(-360deg);}}
+  .vt-card{position:absolute;width:var(--w);height:var(--h);left:calc(var(--w)/-2);top:calc(var(--h)/-2);transform-style:preserve-3d;transform:rotateY(var(--a)) translateZ(calc(var(--w)*var(--k)));}
+  .vt-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;border:1.5px solid #D9B06B;background:#1A1610;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+  .vt-face img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.06);filter:blur(4.5px) grayscale(1) contrast(1.2) brightness(1.04);}
+  .vt-face::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,#FFE7B4,#DDA34C 48%,#5E3B0E);mix-blend-mode:multiply;}
+  .vt-face em{position:absolute;z-index:1;left:0;right:0;bottom:12px;font-style:normal;font-weight:700;font-size:15px;color:#FBE9C6;}
+  .vt-rear{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:44px;color:#C9A15A;background:repeating-linear-gradient(45deg,#1D170D 0 9px,#231B0F 9px 18px);}
+  .vt-rear::after{mix-blend-mode:normal;inset:9px;border:1px solid rgba(217,176,107,.5);border-radius:8px;background:none;}
+  .vt-buy{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:0 44px;border-radius:100px;background:linear-gradient(180deg,#F8E2B2,#DDB46C 60%,#C9974A);color:#14120E;font-weight:800;font-size:19px;letter-spacing:-.01em;box-shadow:0 0 0 1px #F3D9A4 inset,0 0 50px rgba(227,184,113,.45),0 12px 30px rgba(0,0,0,.5);transition:transform .2s ease,box-shadow .25s ease;}
+  .vt-buy:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #F3D9A4 inset,0 0 76px rgba(227,184,113,.7),0 12px 30px rgba(0,0,0,.5);}
+  .vt-buy::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:26%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:vt-sweep 4.6s ease-in-out infinite;}
+  .vt-under{margin:14px 0 0;font-size:15px;color:#DDD3C0;}
+  .vt-rise{margin:10px 0 0;font-size:15px;font-weight:700;color:#F3D9A4;}
+  .vt-code{max-width:380px;margin:6px auto 0;}
+  .vt-code .vault-link{font-size:14px;padding:10px 0;margin-top:0;}
+  .vt-code .error-text{margin-top:8px;}
+  .vt-gets{max-width:880px;margin:64px auto 0;padding:0;list-style:none;text-align:left;}
+  .vt-gets li{display:grid;grid-template-columns:1.1fr 1fr;gap:8px 40px;align-items:baseline;padding:24px 0;border-top:1px solid rgba(201,161,90,.4);}
+  .vt-gets b{font-family:var(--font-display);font-weight:800;font-size:clamp(27px,4vw,40px);line-height:1.02;letter-spacing:-.025em;color:#F3D9A4;}
+  .vt-gets span{font-size:16.5px;line-height:1.5;color:#DDD3C0;}
+  .vt-book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:center;max-width:1080px;margin:36px auto 0;padding:30px 0 20px;text-align:left;}
+  .vt-book h3,.vt-end h3{font-family:var(--font-display);font-weight:800;font-size:clamp(32px,5.4vw,60px);line-height:.98;letter-spacing:-.03em;margin:0;padding-bottom:.14em;text-wrap:balance;}
+  .vt-book p{font-size:17px;line-height:1.55;color:#DDD3C0;margin:16px 0 0;max-width:32em;}
+  .vt-book p b{color:#F3D9A4;font-weight:700;}
+  .vt-cover{position:relative;display:flex;justify-content:center;}
+  .vt-cover::before{content:"";position:absolute;inset:6% 4%;background:radial-gradient(closest-side,rgba(255,206,128,.5),rgba(184,147,90,.2) 55%,transparent);}
+  .vt-cover img{position:relative;width:100%;max-width:470px;height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.75)) drop-shadow(0 0 30px rgba(227,184,113,.4));animation:vt-float 7s ease-in-out infinite;}
+  @keyframes vt-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+  .vt-end{margin:44px -22px 0;padding:60px 22px 56px;background:radial-gradient(60% 120% at 50% 100%,rgba(201,161,90,.34),transparent 75%);}
+  .vt-end .vt-buy{margin-top:26px;}
+  .vt-fine{font-size:13px;line-height:1.6;color:var(--text-soft);max-width:40em;margin:22px auto 0;}
+  .vt-fine a{text-decoration:underline;text-underline-offset:3px;}
+  body:has(#vaultPitch) :is(.corner-mark,#adminFab){display:none;}   /* they'd sit on top of the words */
+  /* and after */
+  .vt-in{padding:30px 22px 26px;text-align:center;background:radial-gradient(60% 130% at 50% 0%,rgba(201,161,90,.28),transparent 75%);}
+  .vt-in h2{font-family:var(--font-display);font-weight:800;font-size:clamp(36px,7vw,72px);line-height:.95;letter-spacing:-.035em;text-transform:uppercase;margin:0;padding-bottom:.06em;}
+  .vt-in p{margin:8px 0 0;font-size:16px;color:#DDD3C0;}
+  @media (max-width:640px){
+    .vt{padding:22px 18px 0;} .vt-lead{font-size:16px;margin-top:10px;}
+    .vt-stage{--w:158px;margin:8px -18px 16px;perspective:1000px;} .vt-face em{font-size:13px;bottom:9px;} .vt-face img{filter:blur(3.2px) grayscale(1) contrast(1.2) brightness(1.04);}
+    .vt-buy{display:flex;width:100%;padding:0 20px;}
+    .vt-gets{margin-top:44px;} .vt-gets li{grid-template-columns:1fr;padding:20px 0;}
+    .vt-book{grid-template-columns:1fr;margin-top:12px;text-align:center;} .vt-book p{margin-left:auto;margin-right:auto;} .vt-cover{order:-1;} .vt-cover img{max-width:300px;}
+    .vt-end{margin:20px -18px 0;padding:44px 18px 44px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .vault-card::after,.gold-text,.vt-ring,.vt-buy::after,.vt-cover img{animation:none;} .vault-card::after,.vt-buy::after{display:none;} }
   .status-dot{width:6px;height:6px;border-radius:50%;background:#8BAE7C;flex-shrink:0;animation:pulse-dot 2s ease-in-out infinite;}
   @keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:.35;}}
 
@@ -242,38 +308,10 @@
   .vault-lock-overlay .vlo-label{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:.02em;color:#F5F3ED;}
   .vault-lock-overlay .vlo-sub{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(227,184,113,.9);margin-top:2px;}
   .fit-card-locked:hover .vlo-star{text-shadow:0 0 26px rgba(201,161,90,.85);}
-  .vault-modal-box{position:relative;text-align:center;border-color:rgba(201,161,90,.35);box-shadow:0 24px 60px rgba(0,0,0,.5), 0 0 40px rgba(201,161,90,.12);}
   .vault-lock-icon{font-size:30px;color:#C9A15A;margin-bottom:8px;}
-  .vault-modal-box .modal-title{color:#E3B871;margin-bottom:10px;}
-  .vault-modal-sub{font-family:var(--font-body);font-size:13.5px;line-height:1.55;color:var(--text-soft);margin:0 0 20px;}
-  .vault-modal-sub .vault-price{color:#E3B871;font-weight:700;}
-  .vault-modal-sub b{color:var(--text);font-weight:700;}
-  /* a row of hidden fits, blurred and gold, that fades out at both ends */
   .vault-code-row[hidden]{display:none;}
-  .vault-modal-box .vault-peek{justify-content:center;gap:8px;margin:0 -28px 18px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);}
-  .vault-modal-box .vault-peek:empty{display:none;}
-  .vault-modal-box .vault-peek span{position:relative;flex:none;width:96px;height:140px;}
-  .vault-modal-box .vault-peek span+span{margin-left:0;}
-  .vault-modal-box .vault-peek img{filter:blur(11px) sepia(.75) saturate(1.5) brightness(.62);transform:scale(1.35);}
-  .vault-modal-box .vault-peek span::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#E3B871;text-shadow:0 0 16px rgba(201,161,90,.8);background:radial-gradient(circle at center,rgba(201,161,90,.28),rgba(12,12,11,.25));}
-  .vault-modal-box .vault-support-btn{display:block;width:100%;padding:16px;font-size:14px;text-align:center;}
-  .vault-modal-box .vault-modal-sub{margin:8px 0 2px;font-size:12.5px;}
-  .vault-link.vault-link-quiet{color:var(--text-dim);text-shadow:none;font-size:12px;}
-  @media (max-width:640px){
-    .vault-modal-box{padding:24px 18px 18px;}
-    .vault-modal-box .vault-peek{margin:0 -18px 16px;}
-    .vault-modal-box .vault-peek span{width:88px;height:128px;}
-    .vault-perks{font-size:13.5px;margin-bottom:14px;}
-  }
-  .vault-perks{list-style:none;margin:0 auto 18px;padding:0;width:fit-content;max-width:100%;text-align:left;font-family:var(--font-body);font-size:14.5px;line-height:1.5;color:var(--text);}
-  .vault-perks li{padding:3px 0 3px 24px;position:relative;}
-  .vault-perks li::before{content:"✦";position:absolute;left:0;color:#E3B871;}
-  .vault-guide{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 12px;text-align:left;background:rgba(201,161,90,.08);border:1px solid rgba(201,161,90,.35);border-radius:12px;font-family:var(--font-body);font-size:13px;line-height:1.45;color:var(--text-soft);}
-  .vault-guide img{flex:none;width:38px;height:50px;object-fit:contain;}
-  .vault-guide b{display:block;font-size:14px;color:#E3B871;}
-  .vault-rise{margin:12px 0 4px;font-family:var(--font-body);font-size:14px;font-weight:600;color:#E3B871;}
   .form-note{font-family:var(--font-body);font-size:12px;line-height:1.5;color:var(--text-soft);margin:8px 0 12px;}
-  .form-note a,.foot-links a,.vault-modal-sub a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+  .form-note a,.foot-links a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
   .foot-links a{display:inline-block;padding:6px 0;margin-right:18px;}
   .card-open{position:absolute;inset:0;z-index:1;background:none;border:0;padding:0;pointer-events:none;}
   .card-open:focus-visible{outline:3px solid #E3B871;outline-offset:-5px;}
@@ -340,9 +378,6 @@
   .fab-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:100px;background:#C9A15A;color:#0C0C0B;font-family:var(--font-mono);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
   .vault-req-bar{display:block;width:100%;box-sizing:border-box;margin-bottom:20px;padding:13px 18px;border:1px solid rgba(201,161,90,.4);background:rgba(201,161,90,.08);border-radius:12px;font-family:var(--font-body);font-size:13.5px;font-weight:500;color:#E3B871;cursor:pointer;text-align:left;transition:background .15s,border-color .15s;}
   .vault-req-bar:hover{background:rgba(201,161,90,.15);border-color:rgba(201,161,90,.6);}
-  .vault-support-btn{display:inline-block;background:linear-gradient(180deg,#E3B871,#C9A15A) !important;color:#0C0C0B !important;border:none !important;font-weight:700;animation:pt-glow-vault 2.4s ease-in-out infinite;}
-  @keyframes pt-glow-vault{0%,100%{box-shadow:0 0 10px rgba(201,161,90,.3);}50%{box-shadow:0 0 22px rgba(201,161,90,.6);}}
-  @media (prefers-reduced-motion:reduce){ .vault-support-btn{animation:none;} }
   .vault-link{display:block;width:100%;margin-top:12px;background:none;border:none;font-family:var(--font-body);font-size:12.5px;color:#F5F3ED;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(245,243,237,.5);text-shadow:0 0 10px rgba(255,255,255,.35);transition:color .15s, text-shadow .15s;}
   .vault-link:hover{color:#E3B871;text-decoration-color:rgba(227,184,113,.6);text-shadow:0 0 14px rgba(227,184,113,.55);}
   .vault-code-row{display:flex;gap:8px;margin-top:18px;}
@@ -504,7 +539,7 @@
     .hero .amazon-note{display:none;}
     .hero .status-badge{display:none;}
     .hero .mobile-note{display:block;}
-    .vault-card{margin-top:12px;}
+    .vault-card{margin-top:16px;}
     .roulette-row{padding-top:6px !important;padding-bottom:0 !important;}
     .tabbar{margin-top:6px;}
   }
@@ -635,7 +670,7 @@
       <p class="amazon-note">Every piece links to Amazon, so you can check sizes, colors and today’s price in one place.</p>
       <div class="status-badge"><span class="status-dot"></span>Currently adding more outfits</div>
       <button class="vault-card" id="vaultNudge" type="button">
-        <span class="vc-title">✦ The Vault</span><span class="vc-sub" id="vcSub">Hidden fits + the guidebook</span><span class="vc-go" id="vcGo">Open →</span>
+        <span class="vc-fan" id="vcFan" aria-hidden="true"></span><span class="vc-text"><span class="vc-title gold-text">The Vault</span><span class="vc-sub" id="vcSub">Hidden fits + the guidebook</span></span><span class="vc-go" id="vcGo">Open</span>
       </button>
     </div>
     <div class="squad-banner" id="squadBanner">
@@ -779,27 +814,6 @@
       <button class="btn btn-ghost" id="passCancel">Cancel</button>
       <button class="btn btn-primary" id="passSubmit">Sign in</button>
     </div>
-  </div>
-</div>
-
-<!-- Vault supporter gate modal -->
-<div class="modal-backdrop" id="vaultModal">
-  <div class="modal-box vault-modal-box">
-    <h3 class="modal-title">✦ The Vault + the guidebook</h3>
-    <div class="vault-peek" data-peek="7" aria-hidden="true"></div>
-    <ul class="vault-perks" id="vaultPerks"></ul>
-    <div class="vault-guide"><img src="https://i.postimg.cc/X7ZFgwNc/d4e03ead-fcc1-4a69-8dd0-3febb6953754.png" alt="" loading="lazy"><span><b>Plus The Formula, my PDF guidebook</b>Learn to build fits like these from your own closet.</span></div>
-    <a class="btn btn-primary vault-support-btn" id="vaultSupportBtn" href="#" target="_blank" rel="noopener">Get both for $1.99</a>
-    <p class="vault-rise" id="vaultRise" hidden></p>
-    <p class="vault-modal-sub">If my fits have helped you, this is the best way to support me. Card or Cash App, $1.99 or more. Your code and PDF show right after. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> · <a href="legal.html#terms">Terms</a></p>
-    <button type="button" class="vault-link" id="vaultHaveCode" aria-expanded="false" aria-controls="vaultCodeRow">Already have a code?</button>
-    <div class="vault-code-row" id="vaultCodeRow" hidden>
-      <input type="text" id="vaultCodeInput" aria-label="Vault code" placeholder="Enter your code" autocomplete="off">
-      <button class="btn btn-ghost" id="vaultCodeSubmit">Unlock</button>
-    </div>
-    <div class="error-text" id="vaultCodeError" role="alert" style="display:none;">That code isn't valid.</div>
-    <button type="button" class="vault-link vault-link-quiet" id="vaultHallLink" style="display:none;">See the Hall of Supporters</button>
-    <button class="vault-modal-close" id="vaultModalClose" aria-label="Close">✕</button>
   </div>
 </div>
 
@@ -957,7 +971,7 @@ Cuban Chain"></textarea>
           <button type="button" class="cat-opt active" id="fitTeaseOff" data-tease="off">Hidden</button>
           <button type="button" class="cat-opt" id="fitTeaseOn" data-tease="on">Show blurred teaser</button>
         </div>
-        <div class="hint">"Show blurred teaser" puts a blurred, locked version of this fit in the Men's/Women's grid so free users can see there's exclusive stuff behind the wall — tapping it opens the supporter popup. It shows the fit's tags but never the image or links.</div>
+        <div class="hint">"Show blurred teaser" puts a blurred, locked version of this fit in the Men's/Women's grid so free users can see there's exclusive stuff behind the wall — tapping it opens the Vault tab. It shows the fit's tags but never the image or links.</div>
       </div>
       <div class="hint">Vault-only fits are hidden from Men/Women and only show in the ✦ Vault tab for supporters.</div>
     </div>
@@ -1063,6 +1077,9 @@ if(!myUid){
   // Instagram, DMs). Read once at load.
   const DEEP_FIT = (()=>{ try{ return new URLSearchParams(location.search).get('fit'); }catch(e){ return null; } })();
   let deepLinkDone = !DEEP_FIT;
+  // ?vault opens the site on the Vault tab. ?vault=preview shows it the way a new visitor sees it.
+  const VAULT_LINK = (()=>{ try{ return new URLSearchParams(location.search).get('vault'); }catch(e){ return null; } })();
+  if(VAULT_LINK === 'preview') vaultUnlocked = false;
   let pairingFrom = null; // owner: id of the fit waiting to be paired with its duo partner
   function fitLink(id){ return location.origin + location.pathname + '?fit=' + encodeURIComponent(id); }
   try{ wishlist = JSON.parse(localStorage.getItem('mm-wishlist')||'{}'); }catch(e){}
@@ -1333,7 +1350,7 @@ if(!myUid){
     const cat = fit.vault ? 'vault' : catOf(fit);
     if(fit.vault && !vaultUnlocked && !isAdmin){
       // premium fit: land them on the vault pitch instead of a locked panel
-      openVaultGate();
+      openVault(fit);
       return;
     }
     if(activeCat !== cat){ activeCat = cat; render(); }
@@ -1440,8 +1457,10 @@ if(!myUid){
     // ---- Cheatcode tab: swap the fit grid out for the Prime page, hide the fit-only controls ----
     const isCheat = (activeCat === 'cheat');
     const countEl0 = document.getElementById('fitCount');
-    if(countEl0) countEl0.style.display = isCheat ? 'none' : '';
+    const isPitch = activeCat === 'vault' && !vaultUnlocked && !isAdmin;
+    if(countEl0) countEl0.style.display = isCheat || isPitch ? 'none' : '';
     if(isCheat){ showCheatcode(); return; }
+    if(isPitch){ showVaultPitch(); return; }
 
     let filtered = getFiltered();
     // saved-only view
@@ -1479,7 +1498,7 @@ if(!myUid){
     // "Requests & Questions" is free for everyone (the Vault sells fits only, not personal replies).
     // The Vault keeps its shortcut bar; everyone else opens it from the top nav.
     const vaultReqBar = (activeCat === 'vault' && vaultUnlocked && !isAdmin)
-      ? '<button class="vault-req-bar" id="vaultReqBar">✦ Request a fit or ask a question →</button>'
+      ? '<div class="vt-in"><h2 class="gold-text">It’s all yours</h2><p>Every fit in here is open. New ones show up on their own.</p></div><button class="vault-req-bar" id="vaultReqBar">✦ Request a fit or ask a question →</button>'
       : '';
     const unsortedNote = activeStyle === 'none'
       ? '<p class="unsorted-note">Only you can see this tab. These fits have no style yet: tap ✎ on one and pick its Style to move it.</p>' : '';
@@ -1596,7 +1615,7 @@ if(!myUid){
           </div>` : ''}
         `;
         if(!isAdmin){
-          card.addEventListener('click', ()=> openVaultGate());
+          card.addEventListener('click', ()=> openVault(fit));
           addCardButton(card, (fit.locked ? 'Fit ' + fitNum(fit) + ', locked' : 'Locked Vault fit') + '. Unlock the Vault');
         }
         grid.appendChild(card);
@@ -2547,8 +2566,8 @@ if(!myUid){
         <div class="cat-head">Vault / supporters</div>
         <table class="stat-table">
           <tbody>
-            <tr><td>Vault popup opened (interest)</td><td class="num">${vaultGateViews}</td></tr>
-            <tr><td>"Become a supporter" clicks</td><td class="num">${supporterClicks}</td></tr>
+            <tr><td>Vault sales page opened (interest)</td><td class="num">${vaultGateViews}</td></tr>
+            <tr><td>"Open the Vault" clicks</td><td class="num">${supporterClicks}</td></tr>
             <tr><td>Vault unlocks (codes entered)</td><td class="num">${vaultUnlocks}</td></tr>
             <tr><td>Vault tab views (supporters)</td><td class="num">${vaultViews}</td></tr>
           </tbody>
@@ -2792,24 +2811,14 @@ if(!myUid){
   (function initVaultNudge(){
     const vn = document.getElementById('vaultNudge');
     if(!vn) return;
-    vn.addEventListener('click', ()=>{
-      const vt = document.querySelector('.tab[data-cat="vault"]');
-      if(vt){
-        vt.click();
-        vt.scrollIntoView({ behavior:'smooth', block:'center' });
-      }
-    });
+    vn.addEventListener('click', ()=> openVault(null));
   })();
 
   document.querySelectorAll('.tab').forEach(tab=>{
     tab.addEventListener('click', ()=>{
       const cat = tab.getAttribute('data-cat');
       if(cat === activeCat) return;
-      // Vault is gated: locked visitors get the supporter popup instead of the tab
-      if(cat === 'vault' && !vaultUnlocked && !isAdmin){
-        openVaultGate();
-        return;
-      }
+      if(cat === 'vault' && !vaultUnlocked && !isAdmin){ openVault(null); return; }
       activeCat = cat;
       if(!isAdmin){
         if(cat === 'vault') trackEvent('vaultViews');
@@ -2924,7 +2933,7 @@ if(!myUid){
     }
     // wait for the intro to finish before playing, so people actually see it.
     // if the intro was already seen this session, it's gone — play right away.
-    if(sessionStorage.getItem('mm-intro-seen') || DEEP_FIT){
+    if(sessionStorage.getItem('mm-intro-seen') || DEEP_FIT || VAULT_LINK !== null){
       setTimeout(play, 250);
     } else {
       // the intro dispatches 'mm-intro-done' when it fades out
@@ -2948,7 +2957,7 @@ if(!myUid){
     const intro = document.getElementById('introOverlay');
     if(!intro) return;
     // someone tapping a link to one specific fit wants the fit, not a 3-second intro
-    if(sessionStorage.getItem('mm-intro-seen') || DEEP_FIT){ intro.remove(); return; }
+    if(sessionStorage.getItem('mm-intro-seen') || DEEP_FIT || VAULT_LINK !== null){ intro.remove(); return; }
     sessionStorage.setItem('mm-intro-seen','1');
 
     const SILHOUETTE_URL = "https://i.imgur.com/0HaRaKz.png";
@@ -3293,83 +3302,151 @@ if(!myUid){
   lockModal.addEventListener('click', e=>{ if(e.target === lockModal) lockModal.classList.remove('open'); });
 
   // ---------- vault (premium supporter gate) ----------
-  const vaultModal = document.getElementById('vaultModal');
-  // The hero card and the popup. No fit count, on purpose. The covers are real, and
-  // "land here first" shows only while some fits are tagged Early Access.
+  // Locked: the tab is a sales page with hidden fits turning in a ring. Unlocked: it's the fits.
+  // No fit count, on purpose.
+  const GUIDE_COVER = 'https://i.postimg.cc/X7ZFgwNc/d4e03ead-fcc1-4a69-8dd0-3febb6953754.png';
+  let vaultTapped = null, vaultBack = null;   // the gold card that brought them here, and where they were
+  function vaultCovers(n){
+    const stats = (analyticsCache && analyticsCache.fitStats) || {}, clicks = f=> (stats[f.id] && stats[f.id].clicks) || 0;
+    const top = cat => fits.filter(f=> f.vault && f.cover && !(vaultTapped && f.id === vaultTapped.id) && catOf(f) === cat).sort((a,b)=> clicks(b) - clicks(a));
+    const men = top('men'), women = top('women'), out = vaultTapped && vaultTapped.cover ? [vaultTapped] : [];
+    while(out.length < n && (men.length || women.length)){
+      if(men.length) out.push(men.shift());
+      if(women.length && out.length < n) out.push(women.shift());
+    }
+    return out;
+  }
   function syncVaultHype(){
-    const inside = fits.filter(f=> f.vault), open = vaultUnlocked && !isAdmin, rise = open ? '' : vaultNextPrice;
-    const has = tag => inside.some(f=> vaultHasTag(f, tag));
-    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new' : inside.some(f=> f.locked) ? 'Every locked fit + the guidebook' : 'Hidden fits + the guidebook';
-    document.getElementById('vcGo').textContent = open ? 'Open →' : `${VAULT_PRICE} →`;
-    document.getElementById('vaultPerks').innerHTML = [
-      inside.some(f=> f.locked) ? '<b>Every locked fit</b> on the site, plus Vault-only ones'
-        : '<b>Early-access and premium fits</b> hidden from the rest of the site',
-      has('early') ? 'New drops land here first' : '',
-      'Every piece linked, so you can copy the whole look',
-      'Pay once, no subscription. New Vault fits are included'
-    ].filter(Boolean).map(t=> `<li>${t}</li>`).join('');
-    const note = document.getElementById('vaultRise');
-    note.hidden = !rise; note.textContent = `Going up to ${rise} soon`;
-    const covers = inside.map(f=> f.cover).filter(Boolean);
-    document.querySelectorAll('.vault-peek').forEach(el=>{
-      const want = covers.slice(0, +el.getAttribute('data-peek'));
-      if(el.getAttribute('data-shown') === want.join()) return;   // render() runs often: don't reload pictures
-      el.setAttribute('data-shown', want.join());
-      el.innerHTML = want.map(c=> `<span><img src="${escapeAttr(c)}" alt="" onerror="this.remove()"></span>`).join('');
+    const open = vaultUnlocked && !isAdmin, fan = document.getElementById('vcFan');
+    document.getElementById('vcSub').textContent = open ? 'You’re in. Go pick something.' : fits.some(f=> f.locked) ? 'Every locked fit, plus my guidebook' : 'Hidden fits, plus my guidebook';
+    document.getElementById('vcGo').textContent = open ? 'Enter' : VAULT_PRICE;
+    if(!fan.firstChild) fan.innerHTML = vaultCovers(3).map(f=> `<span><img src="${escapeAttr(f.cover)}" alt="" onerror="this.remove()"></span>`).join('');
+    const rise = document.getElementById('vtRise');
+    if(rise){ rise.hidden = !vaultNextPrice; rise.textContent = `Going up to ${vaultNextPrice} soon`; }
+    fillVaultRing();
+  }
+  // Only fills an empty ring: render() runs often, and a refill would make it jump.
+  function fillVaultRing(){
+    const ring = document.getElementById('vtRing');
+    if(!ring || ring.firstChild) return;
+    const show = vaultCovers(9), n = show.length;
+    if(!n) return;
+    ring.parentNode.style.setProperty('--k', n < 3 ? .6 : (.63 / Math.tan(Math.PI / n)).toFixed(3));
+    ring.innerHTML = show.map((f,i)=> `<div class="vt-card" style="--a:${(360 / n * i).toFixed(2)}deg"><div class="vt-face"><img src="${escapeAttr(f.cover)}" alt="" onerror="this.remove()">${f.locked ? `<em>${catOf(f) === 'women' ? 'Women’s' : 'Men’s'} ${fitNum(f)}</em>` : ''}</div><div class="vt-face vt-rear">✦</div></div>`).join('');
+  }
+  function openVault(fit){
+    const locked = !vaultUnlocked && !isAdmin, was = activeCat;
+    if(locked && !(was === 'vault' && !fit)){
+      vaultTapped = fit || null;
+      vaultBack = fit && was !== 'vault' ? { cat: was, style: activeStyle, y: window.scrollY } : null;
+    }
+    if(was !== 'vault' || fit){
+      gridArea.innerHTML = '';
+      activeCat = 'vault';
+      if(!isAdmin) trackEvent(locked ? 'vaultGateViews' : 'vaultViews'); // gate views = the sales page opened
+      render();
+    }
+    toTabs(fit ? 'instant' : 'smooth');   // from a card deep in the grid, jump: the page under them just changed
+  }
+  function toTabs(behavior){
+    const bar = document.querySelector('.tabbar');
+    window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 6, behavior });
+  }
+  function showVaultPitch(){
+    const up = document.getElementById('vaultPitch'), ready = String(fits.length > 0);
+    if(up && up.getAttribute('data-ready') === ready) return;   // keep a half-typed code when the page refreshes itself
+    const t = vaultTapped, locked = fits.some(f=> f.locked), early = fits.some(f=> f.vault && vaultHasTag(f, 'early'));
+    const head = !t ? 'You’ve only seen the free ones' : t.locked ? `Fit ${fitNum(t)} is in here` : 'That one’s in here';
+    const lead = t ? 'So is every other gold card on the site. Open it once and they’re all yours.'
+      : locked ? 'The rest are in here. Every gold card on the site, plus the Vault-only fits, with every piece linked from the jacket to the chain.'
+      : 'The rest are in here. Premium fits you won’t see anywhere else on the site, with every piece linked from the jacket to the chain.';
+    const gets = [
+      ['Every gold card opens', 'Men’s and women’s. Tap any fit, get the link to every piece, copy the whole look.'],
+      early ? ['You see it first', 'New drops land in the Vault before they go anywhere else.'] : null,
+      ['You never pay twice', 'When I add fits to the Vault, they’re already yours. It’s one payment, not a subscription.'],
+      ['It goes where you go', 'Your code works on your phone, your laptop, whatever you’re shopping on.']
+    ].filter(Boolean);
+    const buy = text => `<a class="vt-buy" data-vault-buy href="${escapeAttr(supporterUrl || NEW_VAULT_LINK)}" target="_blank" rel="noopener">${text}</a>`;
+    gridArea.innerHTML = `
+      <section class="vt" id="vaultPitch" data-ready="${ready}">
+        ${vaultBack ? '<button type="button" class="vt-back" id="vaultBackBtn">← Back to the fits</button>' : ''}
+        <h2 class="gold-text">${head}</h2>
+        <p class="vt-lead">${lead}</p>
+        <div class="vt-stage" aria-hidden="true"><div class="vt-tilt"><div class="vt-ring" id="vtRing"></div></div></div>
+        ${buy(`Open the Vault for ${VAULT_PRICE}`)}
+        <p class="vt-under">Pay once. My guidebook comes with it.</p>
+        <p class="vt-rise" id="vtRise" hidden></p>
+        <div class="vt-code">
+          <button type="button" class="vault-link" id="vaultHaveCode" aria-expanded="false" aria-controls="vaultCodeRow">Already have a code?</button>
+          <div class="vault-code-row" id="vaultCodeRow" hidden>
+            <input type="text" id="vaultCodeInput" aria-label="Vault code" placeholder="Enter your code" autocomplete="off">
+            <button type="button" class="btn btn-ghost" id="vaultCodeSubmit">Unlock</button>
+          </div>
+          <div class="error-text" id="vaultCodeError" role="alert" style="display:none;">That code isn’t right. Check your receipt page and try again.</div>
+        </div>
+        <ul class="vt-gets">${gets.map(([b,x])=> `<li><b>${b}</b><span>${x}</span></li>`).join('')}</ul>
+        <div class="vt-book">
+          <div>
+            <h3 class="gold-text">Then stop copying fits and start building them</h3>
+            <p><b>The Formula</b> is my PDF guidebook, and it’s yours with the Vault. It’s the five decisions behind every fit that stops your scroll, 20 worked examples, and how to do it with clothes you already own.</p>
+            <p>Read it and you won’t need me anymore.</p>
+          </div>
+          <div class="vt-cover"><img src="${GUIDE_COVER}" alt="The Formula, the MaxedMethod guidebook" loading="lazy"></div>
+        </div>
+        <div class="vt-end">
+          <h3>${VAULT_PRICE}. You’ve paid more for a drink.</h3>
+          ${buy('Open the Vault')}
+          <p class="vt-fine">If my fits have helped you, this is the best way to support me. Card or Cash App, ${VAULT_PRICE} or more. Your code and PDF show right after you pay. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> and <a href="legal.html#terms">terms</a>.</p>
+        </div>
+      </section>`;
+    syncVaultHype();
+    const code = document.getElementById('vaultCodeInput');
+    document.getElementById('vaultHaveCode').addEventListener('click', ()=>{
+      const shut = document.getElementById('vaultCodeRow').hidden;
+      showCodeBox(shut);
+      if(shut) code.focus();
+    });
+    document.getElementById('vaultCodeSubmit').addEventListener('click', unlockVault);
+    code.addEventListener('keydown', e=>{ if(e.key === 'Enter') unlockVault(); });
+    gridArea.querySelectorAll('[data-vault-buy]').forEach(a=> a.addEventListener('click', ()=>{
+      if(!isAdmin) trackEvent('supporterClicks');
+      showCodeBox(true);   // ready for the code when they come back from paying
+    }));
+    const back = document.getElementById('vaultBackBtn');
+    if(back) back.addEventListener('click', ()=>{
+      const b = vaultBack;
+      activeCat = b.cat; activeStyle = b.style;
+      render();
+      window.scrollTo({ top: b.y, behavior: 'instant' });
     });
   }
+  // The settings can arrive after the page is up, so the link and the price note are set again then.
   function applyVaultSupportLink(){
-    const b = document.getElementById('vaultSupportBtn');
-    if(b) b.href = supporterUrl || '#';
+    document.querySelectorAll('[data-vault-buy]').forEach(a=>{ a.href = supporterUrl || NEW_VAULT_LINK; });
   }
   function showCodeBox(on){
     document.getElementById('vaultCodeRow').hidden = !on;
     document.getElementById('vaultHaveCode').setAttribute('aria-expanded', String(on));
   }
-  document.getElementById('vaultHaveCode').addEventListener('click', ()=>{
-    showCodeBox(document.getElementById('vaultCodeRow').hidden);
-    if(!document.getElementById('vaultCodeRow').hidden) document.getElementById('vaultCodeInput').focus();
-  });
-  function openVaultGate(){
-    document.getElementById('vaultCodeError').style.display = 'none';
-    document.getElementById('vaultCodeInput').value = '';
-    applyVaultSupportLink();
-    showCodeBox(false);
-    const hallLink = document.getElementById('vaultHallLink');
-    if(hallLink) hallLink.style.display = (topSupporters && topSupporters.filter(s=>s&&s.name).length) ? '' : 'none';
-    vaultModal.classList.add('open');
-    // someone tapped the vault (tab or hero bubble) and hit the gate — this is the
-    // top-of-funnel interest metric. trackEvent already excludes owner devices.
-    trackEvent('vaultGateViews');
-  }
   function unlockVault(){
     const entered = (document.getElementById('vaultCodeInput').value || '').trim();
-    const err = document.getElementById('vaultCodeError');
     if(!vaultCode || entered.toLowerCase() !== vaultCode.toLowerCase()){
-      err.style.display = 'block';
+      document.getElementById('vaultCodeError').style.display = 'block';
       return;
     }
     vaultUnlocked = true;
     try{ localStorage.setItem('mm-vault','1'); }catch(e){}
-    if(!isAdmin) trackEvent('vaultUnlocks'); // a fresh unlock — compare against # of codes sold
-    vaultModal.classList.remove('open');
-    activeCat = 'vault';
-    if(!isAdmin) trackEvent('vaultViews');
+    if(!isAdmin){ trackEvent('vaultUnlocks'); trackEvent('vaultViews'); } // a fresh unlock: compare against # of codes sold
+    vaultTapped = vaultBack = null;
     render();
+    toTabs('instant');
   }
-  document.getElementById('vaultCodeSubmit').addEventListener('click', unlockVault);
-  document.getElementById('vaultCodeInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') unlockVault(); });
-  document.getElementById('vaultModalClose').addEventListener('click', ()=> vaultModal.classList.remove('open'));
-  vaultModal.addEventListener('click', (e)=>{ if(e.target === vaultModal) vaultModal.classList.remove('open'); });
-  document.getElementById('vaultSupportBtn').addEventListener('click', ()=>{
-    if(!isAdmin) trackEvent('supporterClicks');
-    showCodeBox(true); // ready for the code when they come back from paying
-  });
-  document.getElementById('vaultHallLink').addEventListener('click', ()=>{
-    vaultModal.classList.remove('open');
-    const el = document.getElementById('topSupporters');
-    if(el) el.scrollIntoView({ behavior:'smooth', block:'center' });
-  });
+  if(VAULT_LINK !== null){
+    openVault(null);
+    toTabs('instant');
+    // the pictures above push the tab down as they load
+    if(document.readyState !== 'complete') window.addEventListener('load', ()=>{ if(activeCat === 'vault') toTabs('instant'); }, { once:true });
+  }
   // owner: set the supporter link + shared code
   (function initVaultSetup(){
     const vf = document.getElementById('vaultFab');
@@ -3379,7 +3456,7 @@ if(!myUid){
       if(url === null) return;
       const code = prompt('Shared supporter unlock code (also put this in the Stripe link\'s after-payment message):', vaultCode || '');
       if(code === null) return;
-      const nextIn = prompt('Price the Vault is going up to, like $3.99. This shows the "going up soon" note in the Vault popup. Leave blank to hide it.', vaultNextPrice);
+      const nextIn = prompt('Price the Vault is going up to, like $3.99. This shows the "going up soon" note on the Vault tab. Leave blank to hide it.', vaultNextPrice);
       if(nextIn === null) return;
       vaultNextPrice = nextIn.trim();
       supporterUrl = url.trim();
