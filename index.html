@@ -87,8 +87,8 @@
 
   /* ---- the Vault tab before it's unlocked ---- */
   .vt{position:relative;overflow:hidden;font-family:var(--font-body);color:var(--text);padding:34px 22px 0;text-align:center;background:radial-gradient(70% 560px at 50% 250px,rgba(201,161,90,.30),rgba(201,161,90,.08) 55%,transparent 78%);}
-  .vt h2{font-family:var(--font-display);font-weight:800;font-size:clamp(38px,8.2vw,96px);line-height:.94;letter-spacing:-.035em;text-transform:uppercase;text-wrap:balance;margin:0 auto;padding-bottom:.06em;max-width:17ch;}
-  .vt-lead{font-size:17px;line-height:1.5;color:#DDD3C0;max-width:34em;margin:14px auto 0;text-wrap:pretty;}
+  .vt h2{font-family:var(--font-display);font-weight:800;font-size:clamp(38px,6.6vw,84px);line-height:.94;letter-spacing:-.035em;text-transform:uppercase;text-wrap:balance;margin:0 auto;padding-bottom:.06em;max-width:25ch;}
+  .vt-lead{font-size:17px;line-height:1.5;color:#DDD3C0;max-width:38em;margin:14px auto 0;text-wrap:balance;}
   .vt-back{display:inline-block;margin:0 0 14px;padding:10px 4px;background:none;border:0;color:var(--text-soft);font-size:14px;text-decoration:underline;text-underline-offset:3px;}
   /* the turning ring of hidden fits. --w is a card's width, --k how far out the cards sit. */
   .vt-stage{--w:226px;--h:calc(var(--w)*1.42);position:relative;height:calc(var(--h)*1.16);margin:14px -22px 18px;perspective:1300px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);}
@@ -115,16 +115,14 @@
   .vt-gets b{font-family:var(--font-display);font-weight:800;font-size:clamp(27px,4vw,40px);line-height:1.02;letter-spacing:-.025em;color:#F3D9A4;}
   .vt-gets span{font-size:16.5px;line-height:1.5;color:#DDD3C0;}
   .vt-book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:center;max-width:1080px;margin:36px auto 0;padding:30px 0 20px;text-align:left;}
-  .vt-book h3,.vt-end h3{font-family:var(--font-display);font-weight:800;font-size:clamp(32px,5.4vw,60px);line-height:.98;letter-spacing:-.03em;margin:0;padding-bottom:.14em;text-wrap:balance;}
+  .vt-book h3{font-family:var(--font-display);font-weight:800;font-size:clamp(32px,5.4vw,60px);line-height:.98;letter-spacing:-.03em;margin:0;padding-bottom:.14em;text-wrap:balance;}
   .vt-book p{font-size:17px;line-height:1.55;color:#DDD3C0;margin:16px 0 0;max-width:32em;}
   .vt-book p b{color:#F3D9A4;font-weight:700;}
   .vt-cover{position:relative;display:flex;justify-content:center;}
   .vt-cover::before{content:"";position:absolute;inset:6% 4%;background:radial-gradient(closest-side,rgba(255,206,128,.5),rgba(184,147,90,.2) 55%,transparent);}
   .vt-cover img{position:relative;width:100%;max-width:470px;height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.75)) drop-shadow(0 0 30px rgba(227,184,113,.4));animation:vt-float 7s ease-in-out infinite;}
   @keyframes vt-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
-  .vt-end{margin:44px -22px 0;padding:60px 22px 56px;background:radial-gradient(60% 120% at 50% 100%,rgba(201,161,90,.34),transparent 75%);}
-  .vt-end .vt-buy{margin-top:26px;}
-  .vt-fine{font-size:13px;line-height:1.6;color:var(--text-soft);max-width:40em;margin:22px auto 0;}
+  .vt-fine{font-size:13px;line-height:1.6;color:var(--text-soft);max-width:40em;margin:34px auto 0;padding-bottom:48px;}
   .vt-fine a{text-decoration:underline;text-underline-offset:3px;}
   body:has(#vaultPitch) :is(.corner-mark,#adminFab){display:none;}   /* they'd sit on top of the words */
   /* and after */
@@ -137,7 +135,6 @@
     .vt-buy{display:flex;width:100%;padding:0 20px;}
     .vt-gets{margin-top:44px;} .vt-gets li{grid-template-columns:1fr;padding:20px 0;}
     .vt-book{grid-template-columns:1fr;margin-top:12px;text-align:center;} .vt-book p{margin-left:auto;margin-right:auto;} .vt-cover{order:-1;} .vt-cover img{max-width:300px;}
-    .vt-end{margin:20px -18px 0;padding:44px 18px 44px;}
   }
   @media (prefers-reduced-motion:reduce){ .vault-card::after,.gold-text,.vt-ring,.vt-buy::after,.vt-cover img{animation:none;} .vault-card::after,.vt-buy::after{display:none;} }
   .status-dot{width:6px;height:6px;border-radius:50%;background:#8BAE7C;flex-shrink:0;animation:pulse-dot 2s ease-in-out infinite;}
@@ -3303,7 +3300,7 @@ if(!myUid){
 
   // ---------- vault (premium supporter gate) ----------
   // Locked: the tab is a sales page with hidden fits turning in a ring. Unlocked: it's the fits.
-  // No fit count, on purpose.
+  // The headline's count is the real one rounded down to a ten, so it's never more than what's inside.
   const GUIDE_COVER = 'https://i.postimg.cc/X7ZFgwNc/d4e03ead-fcc1-4a69-8dd0-3febb6953754.png';
   let vaultTapped = null, vaultBack = null;   // the gold card that brought them here, and where they were
   function vaultCovers(n){
@@ -3346,34 +3343,35 @@ if(!myUid){
       if(!isAdmin) trackEvent(locked ? 'vaultGateViews' : 'vaultViews'); // gate views = the sales page opened
       render();
     }
-    toTabs(fit ? 'instant' : 'smooth');   // from a card deep in the grid, jump: the page under them just changed
+    toTabs();
   }
-  function toTabs(behavior){
+  // A jump, not a smooth scroll: pictures loading partway can stop a smooth one short.
+  function toTabs(){
     const bar = document.querySelector('.tabbar');
-    window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 6, behavior });
+    window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 6, behavior: 'instant' });
   }
   function showVaultPitch(){
     const up = document.getElementById('vaultPitch'), ready = String(fits.length > 0);
     if(up && up.getAttribute('data-ready') === ready) return;   // keep a half-typed code when the page refreshes itself
     const t = vaultTapped, locked = fits.some(f=> f.locked), early = fits.some(f=> f.vault && vaultHasTag(f, 'early'));
-    const head = !t ? 'You’ve only seen the free ones' : t.locked ? `Fit ${fitNum(t)} is in here` : 'That one’s in here';
-    const lead = t ? 'So is every other gold card on the site. Open it once and they’re all yours.'
-      : locked ? 'The rest are in here. Every gold card on the site, plus the Vault-only fits, with every piece linked from the jacket to the chain.'
-      : 'The rest are in here. Premium fits you won’t see anywhere else on the site, with every piece linked from the jacket to the chain.';
+    const tens = Math.floor(fits.filter(f=> f.vault).length / 10) * 10, more = tens ? `${tens}+ more fits` : 'More fits';
+    const head = !t ? `${more} locked in the Vault. Open it.` : t.locked ? `Fit ${fitNum(t)} is in here` : 'That one’s in here';
+    const lead = t ? (tens ? `So are ${tens}+ more.` : 'So is every other gold card on the site.') + ' Open it once and they’re all yours.'
+      : locked ? 'Every gold card on the site, with every piece linked from the jacket to the chain.'
+      : 'Premium fits you won’t see anywhere else on the site, with every piece linked from the jacket to the chain.';
     const gets = [
       ['Every gold card opens', 'Men’s and women’s. Tap any fit, get the link to every piece, copy the whole look.'],
       early ? ['You see it first', 'New drops land in the Vault before they go anywhere else.'] : null,
       ['You never pay twice', 'When I add fits to the Vault, they’re already yours. It’s one payment, not a subscription.'],
       ['It goes where you go', 'Your code works on your phone, your laptop, whatever you’re shopping on.']
     ].filter(Boolean);
-    const buy = text => `<a class="vt-buy" data-vault-buy href="${escapeAttr(supporterUrl || NEW_VAULT_LINK)}" target="_blank" rel="noopener">${text}</a>`;
     gridArea.innerHTML = `
       <section class="vt" id="vaultPitch" data-ready="${ready}">
         ${vaultBack ? '<button type="button" class="vt-back" id="vaultBackBtn">← Back to the fits</button>' : ''}
         <h2 class="gold-text">${head}</h2>
         <p class="vt-lead">${lead}</p>
         <div class="vt-stage" aria-hidden="true"><div class="vt-tilt"><div class="vt-ring" id="vtRing"></div></div></div>
-        ${buy(`Open the Vault for ${VAULT_PRICE}`)}
+        <a class="vt-buy" id="vaultBuy" href="${escapeAttr(supporterUrl || NEW_VAULT_LINK)}" target="_blank" rel="noopener">Open the Vault for ${VAULT_PRICE}</a>
         <p class="vt-under">Pay once. My guidebook comes with it.</p>
         <p class="vt-rise" id="vtRise" hidden></p>
         <div class="vt-code">
@@ -3393,11 +3391,7 @@ if(!myUid){
           </div>
           <div class="vt-cover"><img src="${GUIDE_COVER}" alt="The Formula, the MaxedMethod guidebook" loading="lazy"></div>
         </div>
-        <div class="vt-end">
-          <h3>${VAULT_PRICE}. You’ve paid more for a drink.</h3>
-          ${buy('Open the Vault')}
-          <p class="vt-fine">If my fits have helped you, this is the best way to support me. Card or Cash App, ${VAULT_PRICE} or more. Your code and PDF show right after you pay. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> and <a href="legal.html#terms">terms</a>.</p>
-        </div>
+        <p class="vt-fine">If my fits have helped you, this is the best way to support me. Card or Cash App, ${VAULT_PRICE} or more. Your code and PDF show right after you pay. Full refund within 7 days if you don’t like it. <a href="legal.html#refunds">Refunds</a> and <a href="legal.html#terms">terms</a>.</p>
       </section>`;
     syncVaultHype();
     const code = document.getElementById('vaultCodeInput');
@@ -3408,10 +3402,10 @@ if(!myUid){
     });
     document.getElementById('vaultCodeSubmit').addEventListener('click', unlockVault);
     code.addEventListener('keydown', e=>{ if(e.key === 'Enter') unlockVault(); });
-    gridArea.querySelectorAll('[data-vault-buy]').forEach(a=> a.addEventListener('click', ()=>{
+    document.getElementById('vaultBuy').addEventListener('click', ()=>{
       if(!isAdmin) trackEvent('supporterClicks');
       showCodeBox(true);   // ready for the code when they come back from paying
-    }));
+    });
     const back = document.getElementById('vaultBackBtn');
     if(back) back.addEventListener('click', ()=>{
       const b = vaultBack;
@@ -3422,7 +3416,8 @@ if(!myUid){
   }
   // The settings can arrive after the page is up, so the link and the price note are set again then.
   function applyVaultSupportLink(){
-    document.querySelectorAll('[data-vault-buy]').forEach(a=>{ a.href = supporterUrl || NEW_VAULT_LINK; });
+    const b = document.getElementById('vaultBuy');
+    if(b) b.href = supporterUrl || NEW_VAULT_LINK;
   }
   function showCodeBox(on){
     document.getElementById('vaultCodeRow').hidden = !on;
@@ -3439,13 +3434,13 @@ if(!myUid){
     if(!isAdmin){ trackEvent('vaultUnlocks'); trackEvent('vaultViews'); } // a fresh unlock: compare against # of codes sold
     vaultTapped = vaultBack = null;
     render();
-    toTabs('instant');
+    toTabs();
   }
   if(VAULT_LINK !== null){
     openVault(null);
-    toTabs('instant');
+    toTabs();
     // the pictures above push the tab down as they load
-    if(document.readyState !== 'complete') window.addEventListener('load', ()=>{ if(activeCat === 'vault') toTabs('instant'); }, { once:true });
+    if(document.readyState !== 'complete') window.addEventListener('load', ()=>{ if(activeCat === 'vault') toTabs(); }, { once:true });
   }
   // owner: set the supporter link + shared code
   (function initVaultSetup(){
