@@ -429,7 +429,7 @@
   .error-text{color:var(--danger);font-size:12.5px;margin-top:8px;line-height:1.5;}
   .loading{padding:100px 24px;text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:.16em;text-transform:uppercase;}
   .hint{font-size:11.5px;color:var(--text-dim);margin-top:8px;margin-bottom:0;line-height:1.55;}
-  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;}
+  .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px;}
   .stat-card{background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:16px 14px;text-align:center;}
   .stat-num{font-family:var(--font-display);font-weight:800;font-size:30px;letter-spacing:-.02em;line-height:1;}
   .stat-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-top:8px;}
@@ -454,6 +454,9 @@
   .insight{margin-top:14px;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.5;color:var(--text-soft);}
   .stat-row-mini{margin-top:16px;}
   .stat-row-mini .stat-num{font-size:24px;}
+  .stat-sub{font-size:12px;color:var(--text-soft);margin-top:6px;}
+  .stat-num,.stat-sub{white-space:nowrap;}
+  @media (max-width:480px){ .stat-row{gap:7px;} .stat-card{padding:14px 5px;} .stat-num{font-size:25px;} .stat-row-mini .stat-num{font-size:21px;} .stat-label{letter-spacing:.06em;} }
   .analytics-note{font-size:11px;color:var(--text-dim);margin-top:16px;line-height:1.5;}
   .admin-section{margin-top:26px;border-top:1px solid var(--line);padding-top:20px;}
   .section-head{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-soft);margin-bottom:14px;}
@@ -1224,6 +1227,46 @@ if(!myUid){
     if(ownerDevice) return;
     try{ await setDoc(ANALYTICS_DOC, { [field]: increment(1) }, { merge:true }); }
     catch(e){ console.error('[analytics] write failed for "'+field+'":', e); }
+  }
+  // Counted in total and for the day, so the owner can see both.
+  async function trackDaily(field){
+    if(ownerDevice) return;
+    try{ await setDoc(ANALYTICS_DOC, { [field]: increment(1), daily: today(field) }, { merge:true }); }
+    catch(e){ console.error('[analytics] write failed for "'+field+'":', e); }
+  }
+  // ---- time on site ----
+  // Seconds the page is on screen and in use. A visitor who leaves for Amazon stops the clock, and
+  // one who walks away stops it after a minute. Sent in pieces, because TikTok's browser can close
+  // without telling the page.
+  function initTimeOnSite(){
+    const URL_ = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents:commit`;
+    const SEND_AT = [3, 10, 30, 60, 120, 300, 600, 1200];
+    let unsent = 0, total = 0, lastUse = Date.now();
+    ['scroll','pointerdown','pointermove','keydown','touchmove'].forEach(e=> window.addEventListener(e, ()=>{ lastUse = Date.now(); }, { passive:true, capture:true }));
+    function send(){
+      if(!unsent || ownerDevice) return;
+      const sec = unsent, day = 'daily.`' + dayKey() + '`.', add = (path, n)=> ({ fieldPath: path, increment: { integerValue: String(n) } });
+      unsent = 0;
+      const plus = [add('timeSeconds', sec), add(day + 'timeSeconds', sec)];
+      try{
+        if(!sessionStorage.getItem('mm-timed')){   // one per visit, however many pieces it's sent in
+          sessionStorage.setItem('mm-timed','1');
+          plus.push(add('timeVisits', 1), add(day + 'timeVisits', 1));
+        }
+      }catch(e){ return; }
+      // A plain request instead of the Firebase library: keepalive lets it finish after the page is gone.
+      fetch(URL_, { method:'POST', keepalive:true, headers:{ 'Content-Type':'text/plain;charset=UTF-8' }, body: JSON.stringify({ writes: [{
+        update: { name: `projects/${firebaseConfig.projectId}/databases/(default)/documents/maxedmethod/analytics`, fields: {} },
+        updateMask: { fieldPaths: [] }, updateTransforms: plus
+      }] }) }).catch(()=>{});
+    }
+    setInterval(()=>{
+      if(document.visibilityState !== 'visible' || Date.now() - lastUse > 60000) return;
+      unsent++; total++;
+      if(SEND_AT.includes(total)) send();
+    }, 1000);
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') send(); else lastUse = Date.now(); });
+    window.addEventListener('pagehide', send);
   }
   // fired when the visitor scrolls far enough to actually SEE the fit grid
   function initScrollTracking(){
@@ -2499,6 +2542,31 @@ if(!myUid){
         <p class="analytics-note" style="margin-top:8px;">Days run midnight to midnight Pacific, like Amazon’s reports. Counting started ${first ? new Date(first + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'UTC' }) : 'when this was added'}, so that first day is partial.</p>
       </div>`;
     }
+    // Time on site and the new Vault tab, counted from zero the day they were added.
+    const mins = (sec, n)=>{
+      if(!n) return '–';
+      const a = Math.round(sec / n);
+      return a < 60 ? a + 's' : Math.floor(a / 60) + 'm ' + String(a % 60).padStart(2,'0') + 's';
+    };
+    function newCountsHTML(){
+      const daily = data.daily || {}, t = daily[dayKey()] || {};
+      const days = Object.keys(daily).filter(k=> ['timeVisits','vaultTabOpens','getVaultClicks'].some(x=> daily[k][x])).sort().reverse().slice(0,14);
+      const card = (num, label, sub)=> `<div class="stat-card"><div class="stat-num">${num}</div><div class="stat-label">${label}</div><div class="stat-sub">${sub}</div></div>`;
+      const ago = new Date(dayKey() + 'T12:00:00Z'); ago.setUTCDate(ago.getUTCDate() - 1);
+      const name = k => k === dayKey() ? 'Today' : k === ago.toISOString().slice(0,10) ? 'Yesterday' : new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', timeZone:'UTC' });
+      return `<div class="cat-block" id="newCounts">
+        <div class="stat-row stat-row-mini" style="margin-bottom:12px;">
+          ${card(mins(data.timeSeconds || 0, data.timeVisits), 'Time on site', 'Today ' + mins(t.timeSeconds || 0, t.timeVisits))}
+          ${card(data.vaultTabOpens || 0, 'Vault tab opens', 'Today ' + (t.vaultTabOpens || 0))}
+          ${card(data.getVaultClicks || 0, 'Get the Vault clicks', 'Today ' + (t.getVaultClicks || 0))}
+        </div>
+        ${days.length ? `<table class="stat-table">
+          <thead><tr><th>Day</th><th class="num">Time on site</th><th class="num">Vault opens</th><th class="num">Get Vault</th></tr></thead>
+          <tbody>${days.map(k=> `<tr><td>${name(k)}</td><td class="num">${mins(daily[k].timeSeconds || 0, daily[k].timeVisits)}</td><td class="num">${daily[k].vaultTabOpens || 0}</td><td class="num">${daily[k].getVaultClicks || 0}</td></tr>`).join('')}</tbody>
+        </table>` : '<p class="hint">Nothing counted yet. This fills in with the next visitor.</p>'}
+        <p class="analytics-note" style="margin-top:8px;">Time on site is the average per visit before leaving. It stops while they’re on Amazon or not touching the page. Vault opens are people who haven’t unlocked it.</p>
+      </div>`;
+    }
     const tableHtml = tableFor('men', "Men's") + tableFor('women', "Women's");
 
     body.innerHTML = `
@@ -2507,6 +2575,8 @@ if(!myUid){
         <div class="stat-card"><div class="stat-num">${totalClicks}</div><div class="stat-label">Shop clicks</div></div>
         <div class="stat-card"><div class="stat-num">${ctr}%</div><div class="stat-label">Click rate</div></div>
       </div>
+
+      ${newCountsHTML()}
 
       ${dailyHTML()}
 
@@ -2563,8 +2633,8 @@ if(!myUid){
         <div class="cat-head">Vault / supporters</div>
         <table class="stat-table">
           <tbody>
-            <tr><td>Vault sales page opened (interest)</td><td class="num">${vaultGateViews}</td></tr>
-            <tr><td>"Open the Vault" clicks</td><td class="num">${supporterClicks}</td></tr>
+            <tr><td>Vault opened, all time (old popup + new tab)</td><td class="num">${vaultGateViews}</td></tr>
+            <tr><td>Buy clicks, all time (old popup + new tab)</td><td class="num">${supporterClicks}</td></tr>
             <tr><td>Vault unlocks (codes entered)</td><td class="num">${vaultUnlocks}</td></tr>
             <tr><td>Vault tab views (supporters)</td><td class="num">${vaultViews}</td></tr>
           </tbody>
@@ -3341,6 +3411,7 @@ if(!myUid){
       gridArea.innerHTML = '';
       activeCat = 'vault';
       if(!isAdmin) trackEvent(locked ? 'vaultGateViews' : 'vaultViews'); // gate views = the sales page opened
+      if(locked) trackDaily('vaultTabOpens');
       render();
     }
     toTabs();
@@ -3403,7 +3474,7 @@ if(!myUid){
     document.getElementById('vaultCodeSubmit').addEventListener('click', unlockVault);
     code.addEventListener('keydown', e=>{ if(e.key === 'Enter') unlockVault(); });
     document.getElementById('vaultBuy').addEventListener('click', ()=>{
-      if(!isAdmin) trackEvent('supporterClicks');
+      if(!isAdmin){ trackEvent('supporterClicks'); trackDaily('getVaultClicks'); }
       showCodeBox(true);   // ready for the code when they come back from paying
     });
     const back = document.getElementById('vaultBackBtn');
@@ -3615,6 +3686,7 @@ if(!myUid){
 
   // ---------- intro / boot ----------
   trackVisit();
+  initTimeOnSite();
   if(!isAdmin) initScrollTracking();
   (async ()=>{
     try{
