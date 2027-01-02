@@ -534,6 +534,19 @@
   .qa-fit{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.7;color:var(--text-soft);}
   .qa-fit strong{color:var(--text);} .qa-fit .qa-l{display:inline-block;width:86px;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:var(--text-dim);}
   .qa-warn{color:#E3B871;}
+  /* owner: lock fits */
+  .lk-head{margin:20px 0 8px;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-soft);}
+  .lk-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--text);font-family:var(--font-body);font-size:13px;text-align:left;cursor:pointer;}
+  .lk-row img{flex:none;width:42px;height:56px;object-fit:cover;border-radius:6px;background:#201F1D;}
+  .lk-row .lk-main{flex:1;min-width:0;}
+  .lk-row b{display:block;font-size:14px;} .lk-row i{margin-left:6px;font-style:normal;font-weight:400;font-size:12px;color:var(--text-soft);}
+  .lk-row .lk-main span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-soft);}
+  .lk-row .lk-main em{display:block;font-style:normal;color:#7FC99A;}
+  .lk-state{flex:none;min-width:74px;padding:6px 0;border-radius:100px;text-align:center;font-size:12px;font-weight:700;border:1px solid rgba(227,184,113,.5);color:#E3B871;}
+  .lk-row[aria-pressed="true"]{border-color:rgba(127,201,154,.6);}
+  .lk-row[aria-pressed="true"] .lk-state{background:#7FC99A;border-color:#7FC99A;color:#0C0C0B;}
+  .lk-foot{position:sticky;bottom:-30px;margin:18px -30px -30px;padding:14px 30px 20px;background:var(--surface);border-top:1px solid var(--line);}
+  .lk-foot .modal-actions{margin-top:10px;flex-wrap:wrap;}
   .app-tip{border:1px solid rgba(201,161,90,.4);background:rgba(201,161,90,.08);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13px;line-height:1.55;color:var(--text-soft);}
   .app-tip b{color:var(--text);}
   .fit-total-preview{font-family:var(--font-mono);font-size:11px;padding:10px 12px;border-radius:8px;margin:10px 0;border:1px solid var(--line);line-height:1.7;}
@@ -728,6 +741,7 @@
 <button class="fab" id="vaultFab" style="display:none;right:22px;bottom:192px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Vault Setup</button>
 <button class="fab" id="requestsFab" style="display:none;right:22px;bottom:236px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Requests</button>
 <button class="fab" id="supFab" style="display:none;right:22px;bottom:280px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Supporters</button>
+<button class="fab" id="lockFab" style="display:none;right:22px;bottom:324px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);">Lock Fits</button>
 <div class="corner-mark">MAXEDMETHOD</div>
 
 <!-- Detail overlay -->
@@ -875,6 +889,24 @@ Cuban Chain"></textarea>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="bulkCancel">Cancel</button>
       <button class="btn btn-primary" id="bulkImport" disabled>Add fit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lock fits: pick what stays free, the rest goes in the Vault -->
+<div class="modal-backdrop" id="lockModal">
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <h3 class="modal-title" id="lockTitle">Lock fits</h3>
+    <p class="hint" id="lockHint"></p>
+    <div id="lockList"></div>
+    <div class="lk-foot">
+      <strong id="lockCount" aria-live="polite"></strong>
+      <div class="error-text" id="lockError" role="alert" style="display:none;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="lockUndo" hidden>Unlock everything</button>
+        <button class="btn btn-ghost" id="lockCancel">Cancel</button>
+        <button class="btn btn-primary" id="lockSave">Save</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1101,7 +1133,9 @@ if(!myUid){
     const all = fits.map((f,gi)=>({f,gi}))
       .filter(x=> catOf(x.f) === activeCat)
       .filter(x=>styleMatches(x.f));
-    const reals = all.filter(x=> !x.f.vault);
+    // A fit locked with Lock Fits still belongs to its tab: once the Vault is open it's a normal fit here.
+    const openHere = f => f.locked && vaultUnlocked && !isAdmin;
+    const reals = all.filter(x=> !x.f.vault || openHere(x.f));
     // Locked vault teasers: shown to visitors who haven't unlocked, AND always to the owner
     // (so they're visible/editable in Owner mode). Supporters see them only in the vault.
     const teasers = all.filter(x=> x.f.vault && x.f.teasePublic && (isAdmin || !vaultUnlocked));
@@ -1109,6 +1143,8 @@ if(!myUid){
   }
   function spreadLocked(reals, teasers){
     if(teasers.length === 0) return reals;
+    // More locked than free: spreading them would bury the free ones, so free goes first.
+    if(teasers.length > reals.length) return reals.concat(teasers);
     // Spread the teasers EVENLY through the real fits (never clustered, never leading at 0).
     const R = reals.length, T = teasers.length, total = R + T;
     const slotFor = {};
@@ -1312,7 +1348,9 @@ if(!myUid){
   // "Fit 42" for good. Men's, women's and the Vault each count up on their own. lastNums is the
   // highest number each has handed out, so deleting the newest fit doesn't free up its number.
   let lastNums = {};
-  function numGroup(f){ return f.vault ? 'vault' : catOf(f); }
+  // `locked` marks a fit moved into the Vault by Lock Fits. It keeps its men's or women's number,
+  // because videos already use it.
+  function numGroup(f){ return f.vault && !f.locked ? 'vault' : catOf(f); }
   function fitNum(f){ return (f.nums && f.nums[numGroup(f)]) || 0; }
   // Number whatever has none yet, starting from the bottom of the list, where the oldest are.
   function numberFits(list, last){
@@ -1513,7 +1551,7 @@ if(!myUid){
 
     filtered.forEach((entry, i) => {
       const fit = entry.f;
-      const isTeaser = fit.vault && activeCat !== 'vault' && activeStyle !== 'none';
+      const isTeaser = fit.vault && activeCat !== 'vault' && activeStyle !== 'none' && !(fit.locked && vaultUnlocked && !isAdmin);
       const card = document.createElement('div');
       card.className = 'fit-card' + (isTeaser ? ' fit-card-locked' : '') + (isAdmin && pairingFrom && !isTeaser && fit.id !== pairingFrom ? ' pair-target' : '');
       card.setAttribute('data-index', i); // filtered index
@@ -1550,7 +1588,7 @@ if(!myUid){
             <div class="vlo-label">Vault</div>
             <div class="vlo-sub">${isAdmin ? 'Public teaser (owner view)' : 'Unlock for ' + VAULT_PRICE}</div>
           </div>
-          <div class="fit-card-footer"><span class="fit-tag">✦ VAULT${isAdmin ? ' · TEASER' : ''}</span></div>
+          <div class="fit-card-footer"><span class="fit-tag">✦ ${fit.locked ? 'FIT ' + String(fitNum(fit)).padStart(2,'0') : 'VAULT'}${isAdmin ? ' · TEASER' : ''}</span></div>
           ${isAdmin ? `
           <div class="admin-controls">
             <button class="admin-icon-btn" data-edit="${fit.id}" title="Edit">✎</button>
@@ -1559,7 +1597,7 @@ if(!myUid){
         `;
         if(!isAdmin){
           card.addEventListener('click', ()=> openVaultGate());
-          addCardButton(card, 'Locked Vault fit. Unlock the Vault');
+          addCardButton(card, (fit.locked ? 'Fit ' + fitNum(fit) + ', locked' : 'Locked Vault fit') + '. Unlock the Vault');
         }
         grid.appendChild(card);
         return;
@@ -1568,7 +1606,7 @@ if(!myUid){
         <img class="fit-cover" src="${escapeAttr(fit.cover)}" alt="${escapeAttr(fit.title)}" onerror="this.style.background='#201F1D'">
         ${badgeStack}
         <div class="fit-card-footer">
-          <span class="fit-tag">FIT ${String(fitNum(fit)).padStart(2,'0')}${activeStyle === 'none' ? (catOf(fit) === 'women' ? ' · WOMEN' : ' · MEN') + (fit.vault ? ' · VAULT' : '') : ''}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
+          <span class="fit-tag">FIT ${String(fitNum(fit)).padStart(2,'0')}${activeStyle === 'none' || (activeCat === 'vault' && fit.locked) ? (catOf(fit) === 'women' ? ' · WOMEN' : ' · MEN') + (fit.vault && activeStyle === 'none' ? ' · VAULT' : '') : ''}${isAdmin && fit.partner ? ' · DUO' : ''}${isAdmin && pairingFrom === fit.id ? ' · PAIRING…' : ''}</span>
           <div class="fit-shop-cue">Shop ${itemCount} ${itemCount === 1 ? 'piece' : 'pieces'} <span class="arr">→</span></div>
         </div>
         ${!isAdmin ? `
@@ -1960,6 +1998,7 @@ if(!myUid){
       adminFab.textContent = 'Owner';
       adminFab.classList.remove('admin-on');
       bulkFab.style.display = 'none';
+      document.getElementById('lockFab').style.display = 'none';
       analyticsFab.style.display = 'none';
       document.getElementById('priceFab').style.display = 'none';
       document.getElementById('vaultFab').style.display = 'none';
@@ -2014,6 +2053,7 @@ if(!myUid){
       adminFab.textContent = 'Exit / Add Fit';
       adminFab.classList.add('admin-on');
       bulkFab.style.display = 'block';
+      document.getElementById('lockFab').style.display = 'block';
       analyticsFab.style.display = 'block';
       document.getElementById('priceFab').style.display = 'block';
       document.getElementById('vaultFab').style.display = 'block';
@@ -2295,6 +2335,7 @@ if(!myUid){
     if(editingId){
       const idx = fits.findIndex(f=>f.id===editingId);
       fits[idx] = { ...fits[idx], ...fitData }; // cat now explicitly comes from the toggle, so corrections stick
+      if(!fitData.vault) delete fits[idx].locked;
       // moved to a section it has no number in (out of the Vault, say): it's the newest there
       if(!fitNum(fits[idx])) insertTop(fits.splice(idx, 1)[0]);
     } else {
@@ -3152,6 +3193,105 @@ if(!myUid){
     });
   })();
 
+  // ---------- lock fits (owner) ----------
+  // Pick what stays free and the rest goes in the Vault in one save. Only fits this tool locked
+  // carry `locked`, so "Unlock everything" puts back exactly those and leaves real Vault fits alone.
+  const KEEP_FREE = {
+    men: { 23:'Your best seller', 14:'People buy the shirt', 9:'People buy the trousers', 10:'People buy the jeans', 4:'People buy the jeans',
+           46:'In your date night post', 47:'In your date night post', 48:'In your date night post', 49:'In your date night post' },
+    women: { 12:'Your most clicked women’s fit' }
+  };
+  const lockModal = document.getElementById('lockModal');
+  let lockFree = null, lockArmed = '';
+  const lockable = () => fits.filter(f=> !f.vault || f.locked);
+  const keepWhy = f => (KEEP_FREE[catOf(f)] || {})[fitNum(f)] || '';
+  const lockFits = n => n + (n === 1 ? ' fit' : ' fits');
+  function lockChanges(){
+    const all = lockable();
+    return { lock: all.filter(f=> !f.vault && !lockFree.has(f.id)).length, open: all.filter(f=> f.locked && lockFree.has(f.id)).length };
+  }
+  function syncLock(){
+    const all = lockable(), free = all.filter(f=> lockFree.has(f.id)).length, ch = lockChanges();
+    document.querySelectorAll('#lockList .lk-row').forEach(b=>{
+      const on = lockFree.has(b.getAttribute('data-lock'));
+      b.setAttribute('aria-pressed', String(on));
+      b.querySelector('.lk-state').textContent = on ? 'Free' : 'Locked';
+    });
+    document.getElementById('lockCount').textContent = `${free} free · ${all.length - free} locked`;
+    const save = document.getElementById('lockSave'), undo = document.getElementById('lockUndo'), did = [];
+    if(ch.lock) did.push('Lock ' + lockFits(ch.lock));
+    if(ch.open) did.push((ch.lock ? 'free ' : 'Free ') + lockFits(ch.open));
+    save.disabled = !did.length;
+    save.textContent = !did.length ? 'No changes' : lockArmed === 'save' ? 'Sure? Tap again' : did.join(', ');
+    undo.hidden = !all.some(f=> f.locked);
+    undo.textContent = lockArmed === 'undo' ? 'Sure? Tap again' : 'Unlock everything';
+  }
+  function lockFail(msg){
+    const e = document.getElementById('lockError');
+    e.textContent = msg; e.style.display = msg ? 'block' : 'none';
+  }
+  // The newest saved list, so an old tab can't wipe out a fit added somewhere else.
+  async function freshFits(){
+    const snap = await getDoc(CATALOG_DOC);
+    if(!snap.exists()) throw new Error('no catalog');
+    const n = numberFits(snap.data().fits || [], snap.data().lastNums);
+    fits = n.fits; lastNums = n.last;
+  }
+  document.getElementById('lockFab').addEventListener('click', async ()=>{
+    try{ await freshFits(); render(); }catch(e){ alertBox('Couldn’t load your fits. Check your connection.'); return; }
+    const all = lockable(), started = all.some(f=> f.locked), stats = (analyticsCache && analyticsCache.fitStats) || {};
+    // First time: start from the suggestions. After that: show what's really free now.
+    lockFree = new Set(all.filter(f=> started ? !f.vault : keepWhy(f)).map(f=> f.id));
+    lockArmed = ''; lockFail('');
+    document.getElementById('lockHint').textContent = (started ? 'This is what’s free right now.' : 'The ones to keep free are already picked, at the top, with the reason.') +
+      ' Tap a fit to switch it. Locked fits keep their number and show as gold cards. Nothing changes until you save.';
+    const row = f => `<button type="button" class="lk-row" data-lock="${escapeAttr(f.id)}"><img src="${escapeAttr(f.cover)}" alt="" loading="lazy"><span class="lk-main"><b>${catOf(f) === 'women' ? 'Women’s' : 'Men’s'} ${fitNum(f)} <i>${(stats[f.id] && stats[f.id].clicks) || 0} clicks</i></b><span>${escapeHtml((f.items || []).slice(0,2).map(i=> i.name).join(' + '))}</span>${keepWhy(f) ? `<em>${escapeHtml(keepWhy(f))}</em>` : ''}</span><span class="lk-state"></span></button>`;
+    const byNum = (a,b)=> (catOf(a) === 'women') - (catOf(b) === 'women') || fitNum(b) - fitNum(a), part = (name, list) => list.length ? `<h4 class="lk-head">${name}</h4>` + list.sort(byNum).map(row).join('') : '';
+    const rest = all.filter(f=> !keepWhy(f));
+    document.getElementById('lockList').innerHTML = part('Don’t lock these', all.filter(f=> keepWhy(f))) +
+      part('Men’s', rest.filter(f=> catOf(f) !== 'women')) + part('Women’s', rest.filter(f=> catOf(f) === 'women'));
+    syncLock();
+    lockModal.classList.add('open');
+    lockModal.querySelector('.modal-box').scrollTop = 0;
+  });
+  document.getElementById('lockList').addEventListener('click', e=>{
+    const b = e.target.closest('.lk-row'); if(!b) return;
+    const id = b.getAttribute('data-lock');
+    if(lockFree.has(id)) lockFree.delete(id); else lockFree.add(id);
+    lockArmed = ''; syncLock();
+  });
+  async function applyLock(what){
+    if(lockArmed !== what){ lockArmed = what; syncLock(); return; }
+    lockArmed = ''; lockFail('');
+    const keep = what === 'undo' ? null : new Set(lockFree), seen = new Set(lockable().map(f=> f.id));
+    const buttons = ['lockSave','lockUndo','lockCancel'].map(id=> document.getElementById(id));
+    buttons.forEach(b=> b.disabled = true);
+    let prev = fits, ok = false, locked = 0, opened = 0;
+    try{
+      await freshFits();
+      prev = fits;
+      fits = fits.map(f=>{
+        const free = !keep || keep.has(f.id) || !seen.has(f.id); // a fit added since the list opened stays as it is
+        if(f.locked && free && seen.has(f.id)){
+          const { locked: _, ...rest } = f; opened++;
+          return { ...rest, vault: false, vaultTags: [], teasePublic: false };
+        }
+        if(!f.vault && !free){ locked++; return { ...f, vault: true, locked: true, vaultTags: ['premium'], teasePublic: true }; }
+        return f;
+      });
+      ok = await saveFits();
+    }catch(e){ console.error('Lock fits failed', e); }
+    buttons.forEach(b=> b.disabled = false);
+    if(!ok){ fits = prev; syncLock(); render(); lockFail('That didn’t save, so nothing changed. Try again in a moment.'); return; }
+    lockModal.classList.remove('open');
+    render();
+    alertBox([locked && lockFits(locked) + ' locked', opened && lockFits(opened) + ' free again'].filter(Boolean).join(', ') + ' ✓');
+  }
+  document.getElementById('lockSave').addEventListener('click', ()=> applyLock('save'));
+  document.getElementById('lockUndo').addEventListener('click', ()=> applyLock('undo'));
+  document.getElementById('lockCancel').addEventListener('click', ()=> lockModal.classList.remove('open'));
+  lockModal.addEventListener('click', e=>{ if(e.target === lockModal) lockModal.classList.remove('open'); });
+
   // ---------- vault (premium supporter gate) ----------
   const vaultModal = document.getElementById('vaultModal');
   // The hero card and the popup. No fit count, on purpose. The covers are real, and
@@ -3159,10 +3299,11 @@ if(!myUid){
   function syncVaultHype(){
     const inside = fits.filter(f=> f.vault), open = vaultUnlocked && !isAdmin, rise = open ? '' : vaultNextPrice;
     const has = tag => inside.some(f=> vaultHasTag(f, tag));
-    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new' : 'Hidden fits + the guidebook';
+    document.getElementById('vcSub').textContent = open ? 'You’re in. See what’s new' : inside.some(f=> f.locked) ? 'Every locked fit + the guidebook' : 'Hidden fits + the guidebook';
     document.getElementById('vcGo').textContent = open ? 'Open →' : `${VAULT_PRICE} →`;
     document.getElementById('vaultPerks').innerHTML = [
-      '<b>Early-access and premium fits</b> hidden from the rest of the site',
+      inside.some(f=> f.locked) ? '<b>Every locked fit</b> on the site, plus Vault-only ones'
+        : '<b>Early-access and premium fits</b> hidden from the rest of the site',
       has('early') ? 'New drops land here first' : '',
       'Every piece linked, so you can copy the whole look',
       'Pay once, no subscription. New Vault fits are included'
